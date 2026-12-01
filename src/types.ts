@@ -162,6 +162,8 @@ export interface LocaleDictionary {
     publishedItems: string[];
     omittedHeading: string;
     omittedItems: string[];
+    prevLinkLabel: string;
+    nextLinkLabel: string;
   };
   notFound: {
     code: string;

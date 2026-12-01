@@ -13,7 +13,13 @@ export function renderStoryPage(dict: LocaleDictionary): string {
 
       <ol class="route-rail" aria-label="Timeline overview">
         ${s.routeSteps
-          .map((step, idx) => `<li class="route-rail__step">${idx + 1}. ${escapeHtml(step)}</li>`)
+          .map((step, idx) => {
+            const chapterId = s.chapters[idx]?.id;
+            const label = `${idx + 1}. ${step}`;
+            return chapterId
+              ? `<li><a class="route-rail__link" href="#chapter-${escapeHtml(chapterId)}">${escapeHtml(label)}</a></li>`
+              : `<li class="route-rail__link">${escapeHtml(label)}</li>`;
+          })
           .join('')}
       </ol>
     </section>

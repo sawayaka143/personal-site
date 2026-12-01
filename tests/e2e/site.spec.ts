@@ -55,24 +55,25 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     expect(html).toContain('Name &amp; Links Omitted');
 
     await page.locator('[data-work-filter="craft"]').click();
+    await expect(page.locator('[data-work-filter="craft"]')).toBeFocused();
     await expect(page.locator('.work-card')).toHaveCount(1);
     await expect(page.locator('.subject-card')).toHaveCount(0);
 
     await page.locator('[data-work-filter="coursework"]').click();
+    await expect(page.locator('[data-work-filter="coursework"]')).toBeFocused();
     await expect(page.locator('.work-card')).toHaveCount(0);
     await expect(page.locator('.subject-card')).toHaveCount(11);
   });
 
-  test('E2E-04: switches Off-Screen Shelf tabs with SVG art and honors prefers-reduced-motion', async ({
+  test('E2E-04: renders Off-Screen Shelf cards with SVG art and honors prefers-reduced-motion', async ({
     page
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/interests.html');
 
-    await expect(page.locator('.shelf-stage svg')).toBeVisible();
-    await page.locator('[data-shelf-tab="manga"]').click();
-    await expect(page.locator('#tab-manga')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.shelf-stage h2')).toContainText('Manga');
+    await expect(page.locator('.shelf-card svg')).toHaveCount(5);
+    await expect(page.locator('.shelf-card')).toHaveCount(6);
+    await expect(page.locator('.shelf-card h2', { hasText: 'Manga' })).toBeVisible();
 
     const transitionDuration = await page
       .locator('.pixel-btn')
@@ -151,14 +152,18 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     }
   });
 
-  test('E2E-09: displays localized contact form validation errors across EN, RU, and KK', async ({
+  test('E2E-09: displays localized contact form validation errors across EN, RU, and KK while preserving draft', async ({
     page
   }) => {
     await page.goto('/contact.html?lang=en');
+    await page.fill('#contact-name', 'Al');
     await page.locator('[data-contact-form] button[type="submit"]').click();
-    await expect(page.locator('[data-form-feedback]')).toContainText('Please enter your name');
+    await expect(page.locator('[data-form-feedback]')).toContainText('Please enter a valid email');
+    await expect(page.locator('#contact-email')).toHaveAttribute('aria-invalid', 'true');
 
     await page.locator('[data-lang="ru"]').click();
+    await expect(page.locator('#contact-name')).toHaveValue('Al');
+    await page.fill('#contact-name', '');
     await page.locator('[data-contact-form] button[type="submit"]').click();
     await expect(page.locator('[data-form-feedback]')).toContainText('Пожалуйста, укажите имя');
 

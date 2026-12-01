@@ -4,10 +4,11 @@ import {
   type ContactInput,
   validateContactForm
 } from '../contact/validator';
+import { buildLocalizedHref } from '../i18n/engine';
 import type { LocaleDictionary } from '../types';
 import { escapeHtml } from '../utils/html';
 
-export function renderContactPage(dict: LocaleDictionary): string {
+export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): string {
   const c = dict.contact;
 
   return `
@@ -43,9 +44,12 @@ export function renderContactPage(dict: LocaleDictionary): string {
               name="name"
               type="text"
               autocomplete="name"
+              value="${escapeHtml(draft.name)}"
               placeholder="${escapeHtml(c.namePlaceholder)}"
+              aria-describedby="error-name"
               required
             />
+            <span class="field-error" id="error-name" data-field-error="name" aria-live="polite"></span>
           </label>
 
           <label for="contact-email">
@@ -55,9 +59,12 @@ export function renderContactPage(dict: LocaleDictionary): string {
               name="email"
               type="email"
               autocomplete="email"
+              value="${escapeHtml(draft.email)}"
               placeholder="${escapeHtml(c.emailPlaceholder)}"
+              aria-describedby="error-email"
               required
             />
+            <span class="field-error" id="error-email" data-field-error="email" aria-live="polite"></span>
           </label>
 
           <label for="contact-message">
@@ -67,8 +74,10 @@ export function renderContactPage(dict: LocaleDictionary): string {
               name="message"
               rows="4"
               placeholder="${escapeHtml(c.messagePlaceholder)}"
+              aria-describedby="error-message"
               required
-            ></textarea>
+            >${escapeHtml(draft.message)}</textarea>
+            <span class="field-error" id="error-message" data-field-error="message" aria-live="polite"></span>
           </label>
 
           <div class="form-actions">
@@ -106,6 +115,15 @@ export function renderContactPage(dict: LocaleDictionary): string {
           </ul>
         </article>
       </div>
+
+      <div class="page-pager">
+        <a class="pixel-btn" href="${escapeHtml(buildLocalizedHref('./interests.html', dict.code))}">
+          ${escapeHtml(c.prevLinkLabel)}
+        </a>
+        <a class="pixel-btn pixel-btn--primary" href="${escapeHtml(buildLocalizedHref('./index.html', dict.code))}">
+          ${escapeHtml(c.nextLinkLabel)}
+        </a>
+      </div>
     </section>
   `;
 }
@@ -119,13 +137,56 @@ function readFormInputs(form: HTMLFormElement): ContactInput {
   };
 }
 
-function showErrors(box: HTMLElement, errors: string[]): void {
+function applyFieldErrors(
+  form: HTMLFormElement,
+  fieldErrors: Partial<Record<keyof ContactInput, string>>,
+  focusFirst = false
+): void {
+  const fields: (keyof ContactInput)[] = ['name', 'email', 'message'];
+  let firstInvalidEl: HTMLInputElement | HTMLTextAreaElement | null = null;
+
+  for (const field of fields) {
+    const control = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | null;
+    const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
+    const msg = fieldErrors[field];
+
+    if (control) {
+      if (msg) {
+        control.setAttribute('aria-invalid', 'true');
+        if (!firstInvalidEl) firstInvalidEl = control;
+      } else {
+        control.removeAttribute('aria-invalid');
+      }
+    }
+    if (errorEl) {
+      errorEl.textContent = msg ?? '';
+    }
+  }
+
+  if (focusFirst && firstInvalidEl) {
+    firstInvalidEl.focus();
+  }
+}
+
+function showErrors(
+  form: HTMLFormElement,
+  box: HTMLElement,
+  errors: string[],
+  fieldErrors: Partial<Record<keyof ContactInput, string>>
+): void {
+  applyFieldErrors(form, fieldErrors, true);
   box.className = 'form-feedback is-error';
   box.setAttribute('role', 'alert');
   box.innerHTML = errors.map((err) => `<p>${escapeHtml(err)}</p>`).join('');
 }
 
-function showSuccess(box: HTMLElement, statusText: string, mailtoUri?: string): void {
+function showSuccess(
+  form: HTMLFormElement,
+  box: HTMLElement,
+  statusText: string,
+  mailtoUri?: string
+): void {
+  applyFieldErrors(form, {}, false);
   box.className = 'form-feedback is-ready';
   box.setAttribute('role', 'status');
   const mailLink = mailtoUri
@@ -134,40 +195,66 @@ function showSuccess(box: HTMLElement, statusText: string, mailtoUri?: string): 
   box.innerHTML = mailLink;
 }
 
-export function bindContactEvents(root: HTMLElement, dict: LocaleDictionary): void {
+export function bindContactEvents(
+  root: HTMLElement,
+  dict: LocaleDictionary,
+  draft: ContactInput
+): void {
   const form = root.querySelector<HTMLFormElement>('[data-contact-form]');
   const feedback = root.querySelector<HTMLElement>('[data-form-feedback]');
   const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-draft]');
 
   if (!form || !feedback) return;
 
+  const fields: (keyof ContactInput)[] = ['name', 'email', 'message'];
+  for (const field of fields) {
+    const control = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | null;
+    control?.addEventListener('input', () => {
+      draft[field] = control.value;
+      control.removeAttribute('aria-invalid');
+      const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
+      if (errorEl) errorEl.textContent = '';
+    });
+  }
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const result = validateContactForm(readFormInputs(form), dict);
+    const current = readFormInputs(form);
+    draft.name = current.name;
+    draft.email = current.email;
+    draft.message = current.message;
+
+    const result = validateContactForm(current, dict);
     if (!result.valid) {
-      showErrors(feedback, result.errors);
+      showErrors(form, feedback, result.errors, result.fieldErrors);
       return;
     }
     const mailtoUri = buildMailtoUri(result.normalized, dict);
-    showSuccess(feedback, dict.contact.validation.readyStatus, mailtoUri);
+    showSuccess(form, feedback, dict.contact.validation.readyStatus, mailtoUri);
+    window.location.href = mailtoUri;
   });
 
   copyBtn?.addEventListener('click', async () => {
-    const result = validateContactForm(readFormInputs(form), dict);
+    const current = readFormInputs(form);
+    draft.name = current.name;
+    draft.email = current.email;
+    draft.message = current.message;
+
+    const result = validateContactForm(current, dict);
     if (!result.valid) {
-      showErrors(feedback, result.errors);
+      showErrors(form, feedback, result.errors, result.fieldErrors);
       return;
     }
-    const draft = buildPlainTextDraft(result.normalized, dict);
+    const draftText = buildPlainTextDraft(result.normalized, dict);
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(draft);
-        showSuccess(feedback, dict.contact.copiedLabel);
+        await navigator.clipboard.writeText(draftText);
+        showSuccess(form, feedback, dict.contact.copiedLabel);
       } else {
-        showSuccess(feedback, `${dict.contact.copyFailedLabel}\n\n${draft}`);
+        showSuccess(form, feedback, `${dict.contact.copyFailedLabel}\n\n${draftText}`);
       }
     } catch {
-      showSuccess(feedback, `${dict.contact.copyFailedLabel}\n\n${draft}`);
+      showSuccess(form, feedback, `${dict.contact.copyFailedLabel}\n\n${draftText}`);
     }
   });
 }

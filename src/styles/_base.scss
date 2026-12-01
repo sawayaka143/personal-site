@@ -14,6 +14,12 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--lav-muted) var(--lav-sky-top);
+}
+
+::selection {
+  background: var(--lav-lilac);
+  color: var(--lav-ink);
 }
 
 button,

@@ -1,8 +1,8 @@
-// Design tokens derived strictly from offline moodboard palettes (download.jpg & download (1).jpg).
+// Design tokens derived strictly from offline Lavender Meadow moodboard palette (download.jpg).
 :root {
-  --font-pixel: 'Tiny5', 'JetBrains Mono', monospace;
+  --font-pixel: 'Tiny5', monospace;
 
-  // Lavender Meadow default palette (download.jpg)
+  // Lavender Meadow palette (download.jpg)
   --lav-sky-top: #d8d4ec;
   --lav-sky-mid: #e6e2f3;
   --lav-cream: #f9f6ee;
@@ -11,15 +11,4 @@
   --lav-blush: #f0d4de;
   --lav-ink: #2f273b;
   --lav-muted: #524763;
-
-  // Sunlit Oak & Matcha palette (download (1).jpg)
-  --oak-matcha: #cbe2b5;
-  --oak-canopy: #4e7a44;
-  --oak-shadow: #33542d;
-  --oak-grass: #8eb962;
-  --oak-bark: #4d3a29;
-  --oak-ink: #2e2218;
-  --oak-sky: #a8d8ee;
-  --oak-butter: #faf1c7;
-  --oak-rose: #f0a5b8;
 }

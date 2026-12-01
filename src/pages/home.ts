@@ -1,6 +1,6 @@
-import { pixelMeadowCatSvg, pixelOakTreeSvg } from '../art/pixelSprites';
+import { pixelMeadowCatSvg } from '../art/pixelSprites';
 import { buildLocalizedHref } from '../i18n/engine';
-import type { BiomeMode, LocaleDictionary } from '../types';
+import type { LocaleDictionary } from '../types';
 import { escapeHtml } from '../utils/html';
 
 export interface HomeState {
@@ -9,13 +9,12 @@ export interface HomeState {
 
 export function renderHomePage(
   dict: LocaleDictionary,
-  biome: BiomeMode,
   state: HomeState
 ): string {
   const h = dict.home;
   const quote = h.quotes[state.quoteIndex % h.quotes.length] ?? h.quotes[0];
-  const biomeLabel = biome === 'lavender' ? dict.nav.biomeLavender : dict.nav.biomeMeadow;
-  const companionSvg = biome === 'lavender' ? pixelMeadowCatSvg() : pixelOakTreeSvg();
+  const biomeLabel = dict.nav.biomeLavender;
+  const companionSvg = pixelMeadowCatSvg();
 
   return `
     <section class="panel panel--hero">
@@ -43,7 +42,7 @@ export function renderHomePage(
 
       <div class="hero-companion">
         ${companionSvg}
-        <span class="hero-companion__label">${escapeHtml(h.biomeCardLabel)}: ${escapeHtml(biomeLabel)}</span>
+        <span class="hero-companion__label">${escapeHtml(biomeLabel)}</span>
       </div>
     </section>
 

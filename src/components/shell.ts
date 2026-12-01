@@ -1,12 +1,11 @@
-import { pixelLavenderBackdropSvg, pixelSunlitBackdropSvg } from '../art/pixelSprites';
+import { pixelLavenderBackdropSvg } from '../art/pixelSprites';
 import { buildLocalizedHref, SUPPORTED_LOCALES } from '../i18n/engine';
-import type { BiomeMode, LocaleCode, LocaleDictionary, PageId } from '../types';
+import type { LocaleCode, LocaleDictionary, PageId } from '../types';
 import { escapeHtml } from '../utils/html';
 
 export interface ShellRenderOptions {
   dict: LocaleDictionary;
   pageId: PageId;
-  biome: BiomeMode;
   pageContentHtml: string;
 }
 
@@ -24,9 +23,8 @@ const LANG_LABELS: Record<LocaleCode, string> = {
   kk: 'ҚАЗ'
 };
 
-export function renderPageShell({ dict, pageId, biome, pageContentHtml }: ShellRenderOptions): string {
-  const biomeLabel = biome === 'lavender' ? dict.nav.biomeLavender : dict.nav.biomeMeadow;
-  const backdropSvg = biome === 'lavender' ? pixelLavenderBackdropSvg() : pixelSunlitBackdropSvg();
+export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOptions): string {
+  const backdropSvg = pixelLavenderBackdropSvg();
 
   const langButtons = SUPPORTED_LOCALES.map((code) => {
     const isActive = dict.code === code;
@@ -50,7 +48,7 @@ export function renderPageShell({ dict, pageId, biome, pageContentHtml }: ShellR
   }).join('');
 
   return `
-    <div class="site-shell ${biome === 'meadow' ? 'is-meadow' : ''}">
+    <div class="site-shell">
       <a class="skip-link" href="#main-content">${escapeHtml(dict.meta.skipToContent)}</a>
 
       <div class="site-backdrop" aria-hidden="true">
@@ -58,29 +56,25 @@ export function renderPageShell({ dict, pageId, biome, pageContentHtml }: ShellR
       </div>
 
       <div class="site-layout">
-        <aside class="cartridge-spine">
-          <div class="cartridge-spine__header">
-            <span class="cartridge-badge">${escapeHtml(dict.meta.cartridgeCode)}</span>
-            <p class="spine-author">${escapeHtml(dict.meta.author)}</p>
-            <p class="spine-role">${escapeHtml(dict.meta.role)}</p>
-            <p class="spine-location">${escapeHtml(dict.meta.location)}</p>
-          </div>
+        <header class="cartridge-spine">
+          <div class="cartridge-spine__top">
+            <div class="cartridge-spine__header">
+              <div class="cartridge-spine__brand">
+                <span class="cartridge-badge">${escapeHtml(dict.meta.cartridgeCode)}</span>
+                <p class="spine-author">${escapeHtml(dict.meta.author)}</p>
+              </div>
+              <p class="spine-meta">${escapeHtml(dict.meta.role)} · ${escapeHtml(dict.meta.location)}</p>
+            </div>
 
-          <div class="lang-switcher" role="group" aria-label="${escapeHtml(dict.nav.langGroupLabel)}">
-            ${langButtons}
+            <div class="lang-switcher" role="group" aria-label="${escapeHtml(dict.nav.langGroupLabel)}">
+              ${langButtons}
+            </div>
           </div>
-
-          <button
-            type="button"
-            class="biome-btn"
-            data-biome-toggle
-            aria-pressed="${biome === 'meadow'}"
-          >${escapeHtml(biomeLabel)}</button>
 
           <nav class="spine-nav" aria-label="${escapeHtml(dict.nav.ariaLabel)}">
             ${navLinks}
           </nav>
-        </aside>
+        </header>
 
         <div class="site-column">
           <main id="main-content" class="site-main" tabindex="-1">

@@ -115,14 +115,14 @@ export function renderWorkPage(dict: LocaleDictionary, state: WorkState): string
 export function bindWorkEvents(
   root: HTMLElement,
   state: WorkState,
-  onRerender: () => void
+  onRerender: (restoreSelector?: string) => void
 ): void {
   root.querySelectorAll<HTMLButtonElement>('[data-work-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.dataset.workFilter as WorkCategory | undefined;
       if (next) {
         state.filter = next;
-        onRerender();
+        onRerender(`[data-work-filter="${next}"]`);
       }
     });
   });

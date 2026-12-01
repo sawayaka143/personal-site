@@ -385,7 +385,9 @@
       "Phone number & home street address",
       "Friends' and teammates' real names or photos",
       "Startup brand name & private repository/store links"
-    ]
+    ],
+    "prevLinkLabel": "Back to Interests",
+    "nextLinkLabel": "Return to Home"
   },
   "notFound": {
     "code": "ERROR 404",

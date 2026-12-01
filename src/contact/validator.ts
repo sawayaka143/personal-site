@@ -9,6 +9,7 @@ export interface ContactInput {
 export interface ContactValidationResult {
   valid: boolean;
   errors: string[];
+  fieldErrors: Partial<Record<keyof ContactInput, string>>;
   normalized: ContactInput;
 }
 
@@ -26,19 +27,24 @@ export function validateContactForm(
   };
 
   const errors: string[] = [];
+  const fieldErrors: Partial<Record<keyof ContactInput, string>> = {};
   if (normalized.name.length < 2) {
     errors.push(dict.contact.validation.nameRequired);
+    fieldErrors.name = dict.contact.validation.nameRequired;
   }
   if (!SIMPLE_EMAIL_PATTERN.test(normalized.email)) {
     errors.push(dict.contact.validation.emailInvalid);
+    fieldErrors.email = dict.contact.validation.emailInvalid;
   }
   if (normalized.message.length < 10) {
     errors.push(dict.contact.validation.messageShort);
+    fieldErrors.message = dict.contact.validation.messageShort;
   }
 
   return {
     valid: errors.length === 0,
     errors,
+    fieldErrors,
     normalized
   };
 }
