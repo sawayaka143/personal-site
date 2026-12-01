@@ -7,7 +7,6 @@
     "location": "Uralsk -> Almaty, Kazakhstan",
     "school": "School #42 \"Aq niet\"",
     "university": "KBTU · Information Systems (3rd Year)",
-    "cartridgeCode": "CART-01 // KAZ-RU-EN",
     "skipToContent": "Skip to main content",
     "pages": {
       "home": {
@@ -45,11 +44,9 @@
     "interests": "Interests",
     "contact": "Contact",
     "biomeLavender": "Lavender Meadow",
-    "biomeMeadow": "Sunlit Meadow",
-    "footerBoundary": "Public Boundary active: zero student ID, phone, grades, startup links, or third-party images."
+    "biomeMeadow": "Sunlit Meadow"
   },
   "home": {
-    "eyebrow": "PERSONAL NOTEBOOK // PIXEL EDITION",
     "greeting": "Hi, I am Aldiyar.",
     "intro": "Originally from Uralsk and graduated from School #42 \"Aq niet\", now in my 3rd year of Information Systems at KBTU in Almaty. I build cross-platform mobile and web software, record electric guitar instrumentals, sketch in paper notebooks, and think carefully about balancing code with music and art made by hand.",
     "quotes": [

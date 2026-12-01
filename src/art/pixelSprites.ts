@@ -192,31 +192,6 @@ export function pixelLavenderBackdropSvg(className = 'site-backdrop__svg'): stri
     <rect x="112" y="63" width="24" height="27" fill="#B8C7CB"/>
     <rect x="136" y="60" width="24" height="30" fill="#B8C7CB"/>
 
-    <rect x="19" y="74" width="25" height="2" fill="#8E9DA3"/>
-    <rect x="22" y="64" width="2" height="3" fill="#2F273B"/>
-    <rect x="24" y="65" width="1" height="2" fill="#F0D4DE"/>
-    <rect x="29" y="64" width="2" height="3" fill="#2F273B"/>
-    <rect x="28" y="65" width="1" height="2" fill="#F0D4DE"/>
-    <rect x="22" y="67" width="9" height="7" fill="#F9F6EE"/>
-    <rect x="31" y="69" width="10" height="5" fill="#F9F6EE"/>
-    <rect x="40" y="71" width="3" height="3" fill="#E6E2F3"/>
-    <rect x="23" y="66" width="7" height="1" fill="#2F273B"/>
-    <rect x="21" y="67" width="1" height="6" fill="#2F273B"/>
-    <rect x="31" y="68" width="9" height="1" fill="#2F273B"/>
-    <rect x="40" y="69" width="2" height="1" fill="#2F273B"/>
-    <rect x="42" y="70" width="1" height="3" fill="#2F273B"/>
-    <rect x="21" y="74" width="21" height="1" fill="#2F273B"/>
-    <rect x="21" y="73" width="3" height="1" fill="#F9F6EE"/>
-    <rect x="20" y="72" width="1" height="2" fill="#2F273B"/>
-    <rect x="23" y="69" width="2" height="1" fill="#2F273B"/>
-    <rect x="28" y="69" width="2" height="1" fill="#2F273B"/>
-    <rect x="26" y="71" width="1" height="1" fill="#E8B7C9"/>
-    <rect x="25" y="71" width="1" height="1" fill="#2F273B"/>
-    <rect x="27" y="71" width="1" height="1" fill="#2F273B"/>
-    <rect x="19" y="70" width="2" height="1" fill="#5C516D"/>
-    <rect x="19" y="72" width="1" height="1" fill="#5C516D"/>
-    <rect x="31" y="70" width="2" height="1" fill="#5C516D"/>
-
     <rect x="4" y="72" width="1" height="7" fill="#7E7591"/>
     <rect x="3" y="70" width="3" height="2" fill="#CCBBE8"/>
     <rect x="4" y="70" width="1" height="1" fill="#FAF1C7"/>

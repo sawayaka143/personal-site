@@ -60,7 +60,6 @@ export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOp
           <div class="cartridge-spine__top">
             <div class="cartridge-spine__header">
               <div class="cartridge-spine__brand">
-                <span class="cartridge-badge">${escapeHtml(dict.meta.cartridgeCode)}</span>
                 <p class="spine-author">${escapeHtml(dict.meta.author)}</p>
               </div>
               <p class="spine-meta">${escapeHtml(dict.meta.role)} · ${escapeHtml(dict.meta.location)}</p>
@@ -80,10 +79,6 @@ export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOp
           <main id="main-content" class="site-main" tabindex="-1">
             ${pageContentHtml}
           </main>
-
-          <footer class="site-footer">
-            <p>${escapeHtml(dict.nav.footerBoundary)}</p>
-          </footer>
         </div>
       </div>
     </div>

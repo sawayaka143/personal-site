@@ -19,7 +19,6 @@ export function renderHomePage(
   return `
     <section class="panel panel--hero">
       <div class="hero-copy">
-        <span class="eyebrow">${escapeHtml(h.eyebrow)}</span>
         <h1>${escapeHtml(h.greeting)}</h1>
         <p class="lead">${escapeHtml(h.intro)}</p>
 

@@ -69,7 +69,6 @@ export interface LocaleDictionary {
     location: string;
     school: string;
     university: string;
-    cartridgeCode: string;
     skipToContent: string;
     pages: Record<PageId, PageMeta>;
   };
@@ -83,10 +82,8 @@ export interface LocaleDictionary {
     contact: string;
     biomeLavender: string;
     biomeMeadow: string;
-    footerBoundary: string;
   };
   home: {
-    eyebrow: string;
     greeting: string;
     intro: string;
     quotes: string[];
