@@ -1,0 +1,397 @@
+{
+  "code": "en",
+  "nativeLabel": "EN",
+  "meta": {
+    "author": "Yeskenov Aldiyar",
+    "role": "3rd-Year IS Student · Mobile Builder · Guitarist",
+    "location": "Uralsk -> Almaty, Kazakhstan",
+    "school": "School #42 \"Aq niet\"",
+    "university": "KBTU · Information Systems (3rd Year)",
+    "cartridgeCode": "CART-01 // KAZ-RU-EN",
+    "skipToContent": "Skip to main content",
+    "pages": {
+      "home": {
+        "title": "Yeskenov Aldiyar | Personal Space",
+        "description": "Personal website of Yeskenov Aldiyar: Uralsk, School #42 Aq niet, KBTU Information Systems, Guitar Tuner app, and sketchbook."
+      },
+      "story": {
+        "title": "Story | Yeskenov Aldiyar",
+        "description": "Chronological chapters from Uralsk and School #42 Aq niet to Atyrau, COVID-era editing, KBTU, and future reflections."
+      },
+      "work": {
+        "title": "Work & Subjects | Yeskenov Aldiyar",
+        "description": "Personal Guitar Tuner app (iOS and Android), privacy-bounded startup product, video editing, and 11 completed KBTU subjects."
+      },
+      "interests": {
+        "title": "Off-Screen Shelf | Yeskenov Aldiyar",
+        "description": "Electric guitar instrumentals, paper sketchbook, manga reading, volleyball and football, and pixel-art aesthetics."
+      },
+      "contact": {
+        "title": "Contact & Privacy | Yeskenov Aldiyar",
+        "description": "Public GitHub and email, client-side validated mailto draft form, and explicit Public Boundary disclosure."
+      },
+      "not-found": {
+        "title": "404 Not Found | Yeskenov Aldiyar",
+        "description": "Requested page was not found. Return safely to the main meadow."
+      }
+    }
+  },
+  "nav": {
+    "ariaLabel": "Primary navigation",
+    "langGroupLabel": "Language selector",
+    "home": "Home",
+    "story": "Story",
+    "work": "Work",
+    "interests": "Interests",
+    "contact": "Contact",
+    "biomeLavender": "Lavender Meadow",
+    "biomeMeadow": "Sunlit Meadow",
+    "footerBoundary": "Public Boundary active: zero student ID, phone, grades, startup links, or third-party images."
+  },
+  "home": {
+    "eyebrow": "PERSONAL NOTEBOOK // PIXEL EDITION",
+    "greeting": "Hi, I am Aldiyar.",
+    "intro": "Originally from Uralsk and graduated from School #42 \"Aq niet\", now in my 3rd year of Information Systems at KBTU in Almaty. I build cross-platform mobile and web software, record electric guitar instrumentals, sketch in paper notebooks, and think carefully about balancing code with music and art made by hand.",
+    "quotes": [
+      "Born in Uralsk, graduated from School #42 \"Aq niet\", now building software and playing electric guitar between Almaty nights.",
+      "I built a personal Guitar Tuner app for both iOS and Android so I always have a clean tuner beside my amp and sketchbook.",
+      "AI tools can draft a lot through prompts, yet part of me misses learning an instrument or drawing a scene entirely note by note and line by line."
+    ],
+    "nextQuoteLabel": "Next note",
+    "ctaPrimary": "Read my story",
+    "ctaSecondary": "Explore work",
+    "biomeCardLabel": "Active backdrop scene",
+    "stats": [
+      {
+        "label": "Roots & School",
+        "value": "Uralsk · #42 \"Aq niet\"",
+        "note": "Early walking pace, football trips, video timelines, and notebook sketches."
+      },
+      {
+        "label": "University",
+        "value": "KBTU · IS (3rd Year)",
+        "note": "11 core IT, systems, security, and mathematics courses completed."
+      },
+      {
+        "label": "Practical Craft",
+        "value": "Guitar Tuner + Guitar",
+        "note": "Cross-platform mobile engineering paired with electric guitar instrumentals."
+      }
+    ],
+    "highlightsHeading": "Inside this handbook",
+    "highlights": [
+      {
+        "page": "story",
+        "href": "./story.html",
+        "badge": "06 CHAPTERS",
+        "title": "Personal Timeline",
+        "summary": "Uralsk, School #42 \"Aq niet\", the Atyrau football hotel smoke close call, COVID-era edits, KBTU, and honest future thoughts.",
+        "actionLabel": "Open Story"
+      },
+      {
+        "page": "work",
+        "href": "./work.html",
+        "badge": "03 BUILDS + 11 SUBJECTS",
+        "title": "Apps & KBTU Portfolio",
+        "summary": "Personal Guitar Tuner (iOS and Android), privacy-bounded startup work, video editing craft, and all 11 completed courses.",
+        "actionLabel": "Open Work"
+      },
+      {
+        "page": "interests",
+        "href": "./interests.html",
+        "badge": "05 SHELF ITEMS",
+        "title": "Off-Screen Shelf",
+        "summary": "Electric guitar instrumentals, paper sketchbook pages, manga reading in Kazakhstan, football/volleyball, and pixel art.",
+        "actionLabel": "Open Interests"
+      },
+      {
+        "page": "contact",
+        "href": "./contact.html",
+        "badge": "PUBLIC BOUNDARY",
+        "title": "Contact & Transparency",
+        "summary": "Public GitHub and email, client-side validated message draft, and an explicit list of what stays private.",
+        "actionLabel": "Open Contact"
+      }
+    ]
+  },
+  "story": {
+    "heading": "Personal Story",
+    "subheading": "Six honest chronological chapters from Uralsk to Almaty, written without exaggeration or third-party names.",
+    "routeSteps": [
+      "Uralsk",
+      "School #42 \"Aq niet\"",
+      "Atyrau Trip",
+      "2020-2021 Edits",
+      "KBTU IS (3rd Year)",
+      "Crossroads"
+    ],
+    "chapters": [
+      {
+        "id": "uralsk",
+        "era": "Chapter 01 · Roots",
+        "title": "Uralsk",
+        "summary": "Where everything started before university moved me to Almaty.",
+        "detail": "Growing up in Uralsk shaped a calmer everyday rhythm: quiet walks across town, sketching rough ideas on paper, and getting curious about how melodies and software both work under the hood.",
+        "tag": "Hometown"
+      },
+      {
+        "id": "school42",
+        "era": "Chapter 02 · High School",
+        "title": "School #42 \"Aq niet\"",
+        "summary": "School routine, curiosity, and early creative habits.",
+        "detail": "I graduated from School #42 \"Aq niet\" in Uralsk. Outside lessons, I spent evenings reading guitar tabs, filling sketchbook margins, and experimenting with computers without formal clubs or hackathon stages.",
+        "tag": "Education"
+      },
+      {
+        "id": "atyrau-trip",
+        "era": "Chapter 03 · Football Memory",
+        "title": "Atyrau Hotel Smoke Close Call",
+        "summary": "A school-era football trip I will never forget.",
+        "detail": "Back when I loved playing football, our team traveled to Atyrau for matches. We stayed in a multi-story hotel where a fire broke out on the ground floor and thick smoke rose into the upper corridors where our rooms were. Everyone made it out safely, and that close call still feels vivid today. Teammates' names and photos are kept completely private.",
+        "tag": "Lived Experience"
+      },
+      {
+        "id": "covid",
+        "era": "Chapter 04 · 2020 to 2021",
+        "title": "Squad Lobbies & Video Timelines",
+        "summary": "CS:GO, Standoff 2 teams, and teaching myself video editing.",
+        "detail": "During the quarantine period, my friends and I ran our own CS:GO and Standoff 2 squads, joked around online, and made YouTube and TikTok videos together. Cutting those clips taught me timeline editing, audio sync, and pacing through pure trial and error. Friends stay anonymous here.",
+        "tag": "Creative Craft"
+      },
+      {
+        "id": "kbtu",
+        "era": "Chapter 05 · Present",
+        "title": "KBTU · Information Systems (3rd Year)",
+        "summary": "Building cross-platform software in Almaty.",
+        "detail": "Now in my 3rd year of Information Systems at KBTU, I combine core systems, database, and software engineering classes with practical product development across iOS, Android, and the web.",
+        "tag": "University"
+      },
+      {
+        "id": "future",
+        "era": "Chapter 06 · Future Plans",
+        "title": "Code, AI, or Hands-On Music & Art?",
+        "summary": "An honest reflection on where I want my time to go.",
+        "detail": "Sometimes I genuinely question whether IT and AI are the only path I want long-term. Writing prompts for probability machines to carry the heavy lifting makes me wish I had poured even more years into piano, dombyra, classical guitar, violin, sketching, or sport. For now, I finish my degree thoughtfully while keeping guitar and drawing central in my daily life.",
+        "tag": "Reflection"
+      }
+    ],
+    "prevLinkLabel": "Back to Home",
+    "nextLinkLabel": "Continue to Work & Subjects"
+  },
+  "work": {
+    "heading": "Work & Learning",
+    "subheading": "Self-taught mobile and editing craft alongside 11 completed KBTU subjects, bounded cleanly for privacy.",
+    "filterGroupLabel": "Filter work entries by category",
+    "filterLabels": {
+      "all": "All Entries",
+      "mobile": "Mobile & Web",
+      "craft": "Editing Craft",
+      "coursework": "KBTU Subjects (11)"
+    },
+    "entries": [
+      {
+        "id": "tuner",
+        "category": "mobile",
+        "title": "Personal Guitar Tuner App",
+        "badge": "iOS & Android",
+        "privacyBadge": "public",
+        "privacyLabel": "[Public Project]",
+        "summary": "A cross-platform guitar tuner I designed and built for both iOS and Android.",
+        "detail": "Built because I wanted a fast, uncluttered tuner right in my pocket whenever I pick up my electric guitar. Handling microphone pitch feedback cleanly across two mobile platforms taught me far more about real device behavior than toy exercises.",
+        "stack": ["iOS", "Android", "Audio Pitch Detection", "Mobile UI"]
+      },
+      {
+        "id": "startup-app",
+        "category": "mobile",
+        "title": "Cross-Platform Startup Product",
+        "badge": "Small Startup · iOS, Android & Web",
+        "privacyBadge": "omitted",
+        "privacyLabel": "[Name & Links Omitted]",
+        "summary": "Contributed to one shared cross-platform app across iOS, Android, and a companion web experience.",
+        "detail": "This was one shared multi-platform product rather than separate unrelated startups. Per my Public Boundary rules, the company name, unreleased feature details, and external store or web links remain omitted here.",
+        "stack": ["iOS & Android", "Web Client", "Product Engineering"]
+      },
+      {
+        "id": "editing",
+        "category": "craft",
+        "title": "Self-Taught Video Editing",
+        "badge": "YouTube & TikTok Cuts",
+        "privacyBadge": "public",
+        "privacyLabel": "[Public Skill]",
+        "summary": "Timeline assembly, beat synchronization, and visual pacing learned from early gaming edits.",
+        "detail": "Picked up practical non-linear editing skills while cutting CS:GO and Standoff 2 highlights with friends during 2020-2021. That sense of timing carries directly into how I think about UI responsiveness and audio feedback.",
+        "stack": ["Timeline Editing", "Audio Sync", "Story Pacing"]
+      }
+    ],
+    "subjectsHeading": "Completed KBTU Subjects (11)",
+    "subjectsSubheading": "Accurate coursework completed across my Information Systems studies (no numeric grades published).",
+    "subjectsNote": "All 11 course names below match my completed university foundation without exaggeration or GPA disclosure.",
+    "subjects": [
+      {
+        "id": "oop",
+        "name": "Object-Oriented Programming",
+        "area": "Core CS",
+        "summary": "Encapsulation, inheritance, polymorphism, and modular class design for maintainable applications."
+      },
+      {
+        "id": "ads",
+        "name": "Algorithms and Data Structures",
+        "area": "Core CS",
+        "summary": "Complexity analysis, trees, graphs, sorting, hashing, and selecting the right structure under constraints."
+      },
+      {
+        "id": "db",
+        "name": "Databases",
+        "area": "Systems",
+        "summary": "Relational schema modeling, normalization, SQL querying, keys, and transaction integrity."
+      },
+      {
+        "id": "se",
+        "name": "Software Engineering",
+        "area": "Engineering",
+        "summary": "Requirements analysis, UML diagrams, architectural trade-offs, testing traceability, and documented AI workflows."
+      },
+      {
+        "id": "web",
+        "name": "Web Development",
+        "area": "Engineering",
+        "summary": "Semantic HTML, responsive styling, client-side DOM state, accessibility, and multi-page web structure."
+      },
+      {
+        "id": "stats",
+        "name": "Statistics",
+        "area": "Math",
+        "summary": "Probability distributions, hypothesis testing, variance reasoning, and interpreting empirical measurements."
+      },
+      {
+        "id": "langs",
+        "name": "Languages",
+        "area": "Communication",
+        "summary": "Academic and technical reading, structured writing, and working smoothly across multiple languages."
+      },
+      {
+        "id": "arch",
+        "name": "Architecture of Computer Systems",
+        "area": "Systems",
+        "summary": "How CPUs, memory hierarchies, instruction execution, and OS-level hardware interfaces actually run code."
+      },
+      {
+        "id": "cyber",
+        "name": "Cybersecurity Fundamentals",
+        "area": "Security",
+        "summary": "Threat modeling, input sanitization, secret hygiene, authentication trade-offs, and minimizing attack surfaces."
+      },
+      {
+        "id": "bis",
+        "name": "Business Information Systems",
+        "area": "Domain",
+        "summary": "Aligning software systems with real organizational workflows, stakeholders, and operational constraints."
+      },
+      {
+        "id": "discrete",
+        "name": "Discrete Structures",
+        "area": "Math",
+        "summary": "Propositional logic, sets, relations, combinatorics, and graph theory backing everyday computer science."
+      }
+    ],
+    "prevLinkLabel": "Back to Story",
+    "nextLinkLabel": "Continue to Off-Screen Shelf"
+  },
+  "interests": {
+    "heading": "Off-Screen Shelf",
+    "subheading": "What keeps me grounded outside code editors: sound, paper, manga, sport, and calm 16-bit worlds.",
+    "tablistLabel": "Select a shelf item to inspect",
+    "items": [
+      {
+        "id": "guitar",
+        "title": "Electric Guitar Instrumentals",
+        "subtitle": "Music & Instrument Aspirations",
+        "description": "I create instrumental pieces mostly on electric guitar, working out riffs and melodies by ear. I also feel drawn toward piano, Kazakh dombyra, classical guitar, and violin as crafts where every note is earned directly by human hands.",
+        "slotNote": "Ready for v1.1 personal guitar instrumental audio recordings"
+      },
+      {
+        "id": "sketchbook",
+        "title": "Paper Sketchbook",
+        "subtitle": "Drawing by Hand",
+        "description": "I sketch a lot on paper: faces, quiet environments, silhouettes, and loose visual ideas. Drawing slows my attention down compared to scrolling or typing into a terminal.",
+        "slotNote": "Ready for v1.1 scanned personal notebook sketches"
+      },
+      {
+        "id": "manga",
+        "title": "Manga Shelf",
+        "subtitle": "Storytelling & Panel Art",
+        "description": "I read manga regularly and appreciate how artists control pacing, silence, and line weight across a page spread. I genuinely wish physical print volumes were much easier to find and afford here in Kazakhstan.",
+        "slotNote": "Personal reading notes can expand here without copyrighted page scans"
+      },
+      {
+        "id": "sports",
+        "title": "Football & Volleyball",
+        "subtitle": "Recreational Sport (No Fake Trophies)",
+        "description": "Played both volleyball and football purely out of love for the game rather than medals or podiums. That Atyrau football trip remains one of my clearest school-era memories.",
+        "slotNote": "Truthful recreational background without fabricated awards"
+      },
+      {
+        "id": "games",
+        "title": "Games & Cozy Pixel Worlds",
+        "subtitle": "CS:GO, Standoff 2 & Meadow Aesthetics",
+        "description": "From competitive squad matches with friends during quarantine to quiet pastel pixel scenes that inspired the colors and flat cartridge frames of this site.",
+        "slotNote": "Palettes derived strictly offline from Lavender Meadow and Sunlit Oak moodboards"
+      }
+    ],
+    "allShelfHeading": "Everything on the shelf",
+    "paletteCardTitle": "How the Moodboard Shaped This Site",
+    "paletteCardBody": "Two personal moodboard references (lavender meadow dusk and sunlit oak meadow) provided the colors and cozy pixel atmosphere, while anime fan images were intentionally excluded. Every SVG sprite and backdrop is 100% original code so zero copyrighted third-party artwork is published.",
+    "prevLinkLabel": "Back to Work",
+    "nextLinkLabel": "Continue to Contact & Privacy"
+  },
+  "contact": {
+    "heading": "Contact & Boundaries",
+    "subheading": "Reach out safely through public developer channels without exposing sensitive information.",
+    "channelsHeading": "Public Channels",
+    "emailLabel": "Public Email",
+    "emailValue": "eskenoval14@gmail.com",
+    "githubLabel": "GitHub",
+    "githubUrl": "https://github.com/sawayaka143",
+    "formHeading": "Prepare a Message Draft",
+    "nameLabel": "Your Name",
+    "namePlaceholder": "Aruzhan",
+    "emailInputLabel": "Your Email",
+    "emailPlaceholder": "you@example.com",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Ask about my Guitar Tuner app, KBTU coursework, guitar music, or manga...",
+    "submitLabel": "Open mail app",
+    "copyLabel": "Copy draft",
+    "copiedLabel": "Copied draft to clipboard!",
+    "copyFailedLabel": "Clipboard unavailable here. Use the mail button above or copy manually.",
+    "validation": {
+      "nameRequired": "Please enter your name (at least 2 characters).",
+      "emailInvalid": "Please enter a valid email address.",
+      "messageShort": "Please write a message of at least 10 characters.",
+      "readyStatus": "Ready: opening your email app with this prefilled message, or copy it below.",
+      "mailSubjectPrefix": "Website inquiry from"
+    },
+    "privacyHeading": "Privacy & Content Transparency",
+    "privacyStatement": "Everything on this website is truthful and curated under a strict Public Boundary. It sets zero tracking cookies, uses zero analytics scripts, has no backend database, and omits all sensitive personal or third-party data.",
+    "publishedHeading": "Intentionally Public",
+    "publishedItems": [
+      "Name, Uralsk hometown, School #42 \"Aq niet\"",
+      "KBTU Information Systems (3rd year) & 11 subjects",
+      "Personal Guitar Tuner app & self-taught video editing",
+      "Guitar, sketching, manga & anonymous peer memories"
+    ],
+    "omittedHeading": "Intentionally Omitted",
+    "omittedItems": [
+      "Student ID, university grades & documents",
+      "Phone number & home street address",
+      "Friends' and teammates' real names or photos",
+      "Startup brand name & private repository/store links"
+    ]
+  },
+  "notFound": {
+    "code": "ERROR 404",
+    "heading": "Wandered past the meadow edge",
+    "description": "That page does not exist on this cartridge. Use the button below to head back to the Home screen safely.",
+    "backHomeLabel": "Return to Home",
+    "secondaryLabel": "Browse Work & Subjects"
+  }
+}
