@@ -1,0 +1,71 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+
+const SITE_ROOT = resolve(__dirname, '../..');
+const FORBIDDEN_PATTERNS = [
+  ['24B', '031', '763'].join(''),
+  'lorem ipsum',
+  'pinterest.com',
+  'Yui.jpg'
+];
+
+function walkFiles(dir: string): string[] {
+  const entries = readdirSync(dir);
+  const files: string[] = [];
+  for (const name of entries) {
+    const full = join(dir, name);
+    const stats = statSync(full);
+    if (stats.isDirectory()) {
+      files.push(...walkFiles(full));
+    } else {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+describe('Public Boundary leak check and build output verification (UT-06, UT-07)', () => {
+  it('UT-06: exposes zero private identifiers, placeholder strings, or Pinterest links in src/', () => {
+    const srcFiles = walkFiles(join(SITE_ROOT, 'src'));
+    for (const file of srcFiles) {
+      const content = readFileSync(file, 'utf8').toLowerCase();
+      for (const pattern of FORBIDDEN_PATTERNS) {
+        expect(content, `Unexpected pattern "${pattern}" in ${file}`).not.toContain(
+          pattern.toLowerCase()
+        );
+      }
+    }
+  });
+
+  it('UT-07: builds all 6 HTML entry files under dist/ under 250 KB gzipped and leak-free', () => {
+    const distDir = join(SITE_ROOT, 'dist');
+    const requiredHtml = [
+      'index.html',
+      'story.html',
+      'work.html',
+      'interests.html',
+      'contact.html',
+      '404.html'
+    ];
+    for (const htmlFile of requiredHtml) {
+      expect(statSync(join(distDir, htmlFile)).isFile()).toBe(true);
+    }
+
+    const distFiles = walkFiles(distDir);
+    let totalGzippedBytes = 0;
+    for (const file of distFiles) {
+      const buf = readFileSync(file);
+      totalGzippedBytes += gzipSync(buf).length;
+      const text = buf.toString('utf8').toLowerCase();
+      for (const pattern of FORBIDDEN_PATTERNS) {
+        expect(text, `Unexpected pattern "${pattern}" in built file ${file}`).not.toContain(
+          pattern.toLowerCase()
+        );
+      }
+    }
+
+    expect(totalGzippedBytes).toBeLessThan(250 * 1024);
+  });
+});

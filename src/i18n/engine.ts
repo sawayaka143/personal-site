@@ -63,8 +63,8 @@ export function syncLocaleUrl(lang: LocaleCode): void {
 }
 
 export function buildLocalizedHref(path: string, lang: LocaleCode): string {
-  const clean = path.split('?')[0] ?? path;
-  const [base, hash] = clean.split('#');
+  const [beforeHash, hash] = path.split('#');
+  const base = (beforeHash ?? path).split('?')[0] ?? path;
   const query = `?lang=${encodeURIComponent(lang)}`;
   return hash ? `${base}${query}#${hash}` : `${base}${query}`;
 }

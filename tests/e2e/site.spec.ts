@@ -1,0 +1,211 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const MAIN_PAGES = ['index.html', 'story.html', 'work.html', 'interests.html', 'contact.html'];
+const ALL_PAGES = [...MAIN_PAGES, '404.html'];
+const FORBIDDEN_ID = ['24B', '031', '763'].join('');
+
+test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E-12)', () => {
+  test('E2E-01: navigates across all 5 main pages while preserving ?lang=ru', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.locator('[data-lang="ru"]').click();
+    await expect(page).toHaveURL(/lang=ru/);
+
+    await page.locator('.spine-nav a[href*="story.html"]').click();
+    await expect(page).toHaveURL(/story\.html\?lang=ru/);
+    await expect(page.locator('h1')).toHaveText('Личная история');
+
+    await page.locator('.spine-nav a[href*="work.html"]').click();
+    await expect(page).toHaveURL(/work\.html\?lang=ru/);
+
+    await page.locator('.spine-nav a[href*="interests.html"]').click();
+    await expect(page).toHaveURL(/interests\.html\?lang=ru/);
+
+    await page.locator('.spine-nav a[href*="contact.html"]').click();
+    await expect(page).toHaveURL(/contact\.html\?lang=ru/);
+
+    await page.locator('.spine-nav a[href*="index.html"]').click();
+    await expect(page).toHaveURL(/index\.html\?lang=ru/);
+  });
+
+  test('E2E-02: renders all 6 truthful Story chapters with zero private identifiers', async ({
+    page
+  }) => {
+    await page.goto('/story.html');
+    const chapters = page.locator('.chapter-card');
+    await expect(chapters).toHaveCount(6);
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).toContain('Uralsk');
+    expect(bodyText).toContain('Aq niet');
+    expect(bodyText).toContain('Atyrau');
+    expect(bodyText).toContain('CS:GO');
+    expect(bodyText).toContain('KBTU');
+    expect(bodyText).not.toContain(FORBIDDEN_ID);
+  });
+
+  test('E2E-03: displays Guitar Tuner, bounded startup entry, filtering, and 11 KBTU subjects', async ({
+    page
+  }) => {
+    await page.goto('/work.html');
+    await expect(page.locator('.work-card')).toHaveCount(3);
+    await expect(page.locator('.subject-card')).toHaveCount(11);
+
+    const html = await page.content();
+    expect(html).not.toContain(FORBIDDEN_ID);
+    expect(html).toContain('Name &amp; Links Omitted');
+
+    await page.locator('[data-work-filter="craft"]').click();
+    await expect(page.locator('.work-card')).toHaveCount(1);
+    await expect(page.locator('.subject-card')).toHaveCount(0);
+
+    await page.locator('[data-work-filter="coursework"]').click();
+    await expect(page.locator('.work-card')).toHaveCount(0);
+    await expect(page.locator('.subject-card')).toHaveCount(11);
+  });
+
+  test('E2E-04: switches Off-Screen Shelf tabs with SVG art and honors prefers-reduced-motion', async ({
+    page
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/interests.html');
+
+    await expect(page.locator('.shelf-stage svg')).toBeVisible();
+    await page.locator('[data-shelf-tab="manga"]').click();
+    await expect(page.locator('#tab-manga')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.shelf-stage h2')).toContainText('Manga');
+
+    const transitionDuration = await page
+      .locator('.pixel-btn')
+      .first()
+      .evaluate((el) => Number.parseFloat(getComputedStyle(el).transitionDuration));
+    expect(transitionDuration).toBeLessThanOrEqual(0.001);
+  });
+
+  test('E2E-05: switches EN -> RU -> KK in place without reload or scroll jump', async ({
+    page
+  }) => {
+    await page.goto('/story.html');
+    await page.evaluate(() => window.scrollTo(0, 320));
+    const beforeY = await page.evaluate(() => window.scrollY);
+    expect(beforeY).toBeGreaterThan(200);
+
+    await page.locator('[data-lang="kk"]').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
+    await expect(page).toHaveTitle(/Ескенов Алдияр/);
+    await expect(page.locator('h1')).toHaveText('Өмірбаян тараулары');
+
+    const afterY = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(afterY - beforeY)).toBeLessThan(15);
+  });
+
+  test('E2E-06: restores ?lang=kk and persists chosen language in localStorage across reload', async ({
+    page
+  }) => {
+    await page.goto('/index.html?lang=kk');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
+    await expect(page.locator('h1')).toContainText('Алдиярмын');
+
+    await page.locator('[data-lang="ru"]').click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(page.locator('h1')).toContainText('Алдияр');
+  });
+
+  test('E2E-07: fits cleanly at 375 px mobile and 1280 px desktop across all languages with zero overflow', async ({
+    page
+  }) => {
+    for (const viewport of [
+      { width: 375, height: 812 },
+      { width: 1280, height: 800 }
+    ]) {
+      await page.setViewportSize(viewport);
+      for (const path of MAIN_PAGES) {
+        for (const lang of ['en', 'ru', 'kk']) {
+          await page.goto(`/${path}?lang=${lang}`);
+          const overflow = await page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth
+          );
+          expect(overflow, `${path}?lang=${lang} overflowed at ${viewport.width}px`).toBeLessThanOrEqual(
+            0
+          );
+        }
+      }
+    }
+  });
+
+  test('E2E-08: passes keyboard focus navigation and axe-core WCAG 2.1 AA audits across all 6 pages', async ({
+    page
+  }) => {
+    for (const path of ALL_PAGES) {
+      await page.goto(`/${path}`);
+      await page.keyboard.press('Tab');
+      await expect(page.locator('.skip-link')).toBeFocused();
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const severe = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious'
+      );
+      expect(severe, `Severe axe-core issues on ${path}: ${JSON.stringify(severe)}`).toEqual([]);
+    }
+  });
+
+  test('E2E-09: displays localized contact form validation errors across EN, RU, and KK', async ({
+    page
+  }) => {
+    await page.goto('/contact.html?lang=en');
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await expect(page.locator('[data-form-feedback]')).toContainText('Please enter your name');
+
+    await page.locator('[data-lang="ru"]').click();
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await expect(page.locator('[data-form-feedback]')).toContainText('Пожалуйста, укажите имя');
+
+    await page.locator('[data-lang="kk"]').click();
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await expect(page.locator('[data-form-feedback]')).toContainText('Атыңызды енгізіңіз');
+  });
+
+  test('E2E-10: prepares safe mailto link and enforces rel=noopener noreferrer on external GitHub link', async ({
+    page
+  }) => {
+    await page.goto('/contact.html?lang=en');
+    await page.fill('#contact-name', 'Timur');
+    await page.fill('#contact-email', 'timur@example.com');
+    await page.fill('#contact-message', 'Hi Aldiyar, testing the contact draft workflow.');
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+
+    const mailtoLink = page.locator('[data-form-feedback] a');
+    await expect(mailtoLink).toHaveAttribute('href', /^mailto:eskenoval14@gmail\.com\?/);
+    await expect(page.locator('a[href*="github.com/sawayaka143"]')).toHaveAttribute(
+      'rel',
+      'noopener noreferrer'
+    );
+  });
+
+  test('E2E-11: renders trilingual custom 404 screen with working return link to Home', async ({
+    page
+  }) => {
+    await page.goto('/404.html?lang=kk');
+    await expect(page.locator('h1')).toContainText('Алқап шетінен');
+    await page.locator('a[href*="index.html"]').first().click();
+    await expect(page).toHaveURL(/index\.html\?lang=kk/);
+  });
+
+  test('E2E-12: neutralizes HTML/script payloads typed into contact form inputs', async ({ page }) => {
+    let dialogTriggered = false;
+    page.on('dialog', () => {
+      dialogTriggered = true;
+    });
+
+    await page.goto('/contact.html?lang=en');
+    await page.fill('#contact-name', '<img src=x onerror=alert(1)>');
+    await page.fill('#contact-email', 'bad');
+    await page.fill('#contact-message', '<script>alert(1)</script>');
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+
+    await expect(page.locator('[data-form-feedback]')).toHaveAttribute('role', 'alert');
+    expect(dialogTriggered).toBe(false);
+  });
+});
