@@ -1,0 +1,18 @@
+---
+status: accepted
+---
+
+# Adopt sticky cartridge-spine layout with Lavender Meadow palette, flat pixel borders, and Tiny5 typography
+
+After reviewing the four-variant UI prototype (`A`, `B`, `C`, `D`), we chose Prototype C's sticky left cartridge-spine layout combined with Prototype A's Lavender Meadow color palette (`download.jpg`), flat crisp 2 px borders with subtle top bevels (removing all offset neo-brutalist drop shadows), and `Tiny5` (SIL OFL 1.1) across the entire interface, instead of keeping offset drop shadows, green-first defaults, or Latin-only pixel fonts (`Pixelify Sans`, `Press Start 2P`).
+
+## Considered Options
+
+- **Cartridge Spine + Lavender Meadow + Flat Borders + Tiny5 (chosen)**: Preserves clear left navigation, persistent EN/RU/KK switcher, and optional biome toggle while delivering a softer, cohesive lavender pixel identity with verified Kazakh Cyrillic glyphs (`Ә Ғ Қ Ң Ө Ұ Ү Һ І`).
+- **Offset Drop-Shadow Pixel Cards**: Rejected during visual review because hard offset rectangular shadows looked visually cheap and noisy.
+- **Pixelify Sans / Press Start 2P**: Rejected because Kazakh extended Cyrillic characters fall back to mismatched system fonts or render as missing glyph boxes.
+
+## Consequences
+
+- `Tiny5` (`JetBrains Mono` fallback) governs headings, navigation, body text, and form controls, requiring generous line height (`1.6`) and clear font sizing (`16 px` body minimum) to preserve readability across Kazakh, Russian, and English.
+- Production pages (`Home`, `Story`, `Work`, `Interests`, `Contact`, `404`) share one persistent cartridge spine shell across all routes.

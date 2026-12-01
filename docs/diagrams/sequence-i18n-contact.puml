@@ -1,0 +1,53 @@
+@startuml
+title Personal Website - Locale Switching and Contact Validation Sequence
+
+skinparam backgroundColor #F9F6EE
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #2F273B
+  LifeLineBorderColor #5C516D
+  ParticipantBorderColor #2F273B
+  ParticipantBackgroundColor #E6E2F3
+  ActorBorderColor #2F273B
+  ActorBackgroundColor #CCBBE8
+  BoxBorderColor #5C516D
+}
+
+actor Visitor
+participant "Contact Page\n(contact.html)" as Page
+participant "I18nEngine" as I18n
+database "kk.json" as KK
+participant "LocaleStore\n(URL + localStorage)" as Store
+participant "ContactValidator" as Val
+participant "Mail / Clipboard API" as Hand
+
+== 1. Trilingual Switch Without Losing Place ==
+Visitor -> Page : Click "ҚАЗ" button
+Page -> I18n : setLocale("kk")
+I18n -> KK : Read typed Kazakh bundle
+KK --> I18n : Labels, metadata, validation errors
+I18n -> Store : replaceState(?lang=kk) & save localStorage
+I18n -> Page : Update <html lang="kk">, <title>, [data-i18n] nodes
+note right of Page
+  Current route and vertical scroll
+  position stay unchanged
+end note
+
+== 2. Client-Side Validated Contact Flow ==
+Visitor -> Page : Submit form (short message)
+Page -> Val : validate(name, email, message, kk)
+Val --> Page : error = kk.validation.messageShort
+Page --> Visitor : Show Kazakh inline error banner
+
+Visitor -> Page : Fix inputs and submit again
+Page -> Val : validate(name, email, message, kk)
+Val --> Page : ok = true
+Page -> Hand : Open prefilled mailto:eskenoval14@gmail.com
+opt Visitor clicks Copy fallback
+  Visitor -> Page : Click Copy message
+  Page -> Hand : navigator.clipboard.writeText(draft)
+  Hand --> Visitor : Show kk.contact.copiedLabel
+end
+@enduml

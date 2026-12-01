@@ -1,0 +1,76 @@
+@startuml
+title Personal Website - Static Multi-Page Component Architecture
+
+top to bottom direction
+skinparam backgroundColor #F9F6EE
+skinparam defaultFontName sans-serif
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 36
+skinparam ranksep 48
+skinparam componentStyle rectangle
+skinparam package {
+  BorderColor #2F273B
+  BackgroundColor #E6E2F3
+}
+skinparam cloud {
+  BorderColor #2F273B
+  BackgroundColor #E6E2F3
+}
+skinparam component {
+  BorderColor #2F273B
+  BackgroundColor #FFFFFF
+}
+
+package "Multi-Page Static Entry Points" as Pages {
+  [index.html\n(Home)] as Home
+  [story.html\n(Chapters)] as Story
+  [work.html\n(Work & 11 Subjects)] as Work
+  [interests.html\n(Off-Screen Shelf)] as Interests
+  [contact.html\n(Links & Form)] as Contact
+  [404.html\n(Fallback)] as NotFound
+}
+
+package "Shared UI Shell & Design System" as Shell {
+  [CartridgeSpine\n(Nav + Biome Toggle)] as Spine
+  [LocaleSwitcher\n(EN / RU / ҚАЗ)] as Switcher
+  [PixelArtSprites\n(Original Inline SVGs)] as Sprites
+  [FlatLavenderSCSS\n(Tiny5 + 2px Flat Borders)] as Styles
+}
+
+package "Client TypeScript Modules" as Client {
+  [I18nEngine] as I18n
+  [LocaleStore\n(?lang= + localStorage)] as Store
+  [ContactValidator\n(mailto: + Clipboard)] as Validator
+}
+
+package "Typed Locale Bundles (UTF-8)" as Locales {
+  [en.json] as EN
+  [ru.json] as RU
+  [kk.json] as KK
+}
+
+cloud "Build & Static Hosting" as Hosting {
+  [Vite + Dart Sass\n(npm run build -> dist/)] as Build
+  [InfinityFree HTTPS\n(Primary htdocs/)] as Host
+  [Vercel Mirror\n(Optional if approved)] as Vercel
+}
+
+Pages --> Spine : shared shell
+Shell --> Sprites
+Spine --> Switcher
+Spine --> Styles
+Switcher --> I18n
+Contact --> Validator
+
+Validator --> I18n
+I18n --> Store
+I18n --> EN
+I18n --> RU
+I18n --> KK
+
+Pages ..> Build : dist/
+Build --> Host
+Build ..> Vercel
+@enduml
