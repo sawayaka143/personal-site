@@ -1,6 +1,5 @@
 export type LocaleCode = 'en' | 'ru' | 'kk';
 export type PageId = 'home' | 'story' | 'work' | 'interests' | 'contact' | 'not-found';
-export type BiomeMode = 'lavender' | 'meadow';
 export type WorkCategory = 'all' | 'mobile' | 'coursework' | 'craft';
 export type ShelfItemId = 'guitar' | 'sketchbook' | 'manga' | 'sports' | 'games';
 
@@ -81,7 +80,6 @@ export interface LocaleDictionary {
     interests: string;
     contact: string;
     biomeLavender: string;
-    biomeMeadow: string;
   };
   home: {
     greeting: string;
@@ -90,7 +88,6 @@ export interface LocaleDictionary {
     nextQuoteLabel: string;
     ctaPrimary: string;
     ctaSecondary: string;
-    biomeCardLabel: string;
     stats: SnapshotStat[];
     highlightsHeading: string;
     highlights: HomeHighlight[];

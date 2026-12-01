@@ -1,10 +1,9 @@
 import enJson from '../locales/en.json';
 import kkJson from '../locales/kk.json';
 import ruJson from '../locales/ru.json';
-import type { BiomeMode, LocaleCode, LocaleDictionary, PageId } from '../types';
+import type { LocaleCode, LocaleDictionary, PageId } from '../types';
 
 export const LANG_STORAGE_KEY = 'aldiyar_lang';
-export const BIOME_STORAGE_KEY = 'aldiyar_biome';
 
 export const LOCALES: Record<LocaleCode, LocaleDictionary> = {
   en: enJson as LocaleDictionary,
@@ -16,10 +15,6 @@ export const SUPPORTED_LOCALES: readonly LocaleCode[] = ['en', 'ru', 'kk'];
 
 export function isLocaleCode(value: unknown): value is LocaleCode {
   return value === 'en' || value === 'ru' || value === 'kk';
-}
-
-export function isBiomeMode(value: unknown): value is BiomeMode {
-  return value === 'lavender' || value === 'meadow';
 }
 
 /** Resolves startup locale with precedence: ?lang= query param > stored preference > 'en'. */
@@ -81,27 +76,5 @@ export function applyDocumentMetadata(dict: LocaleDictionary, pageId: PageId): v
   const metaDesc = document.querySelector('meta[name="description"]');
   if (metaDesc) {
     metaDesc.setAttribute('content', pageMeta.description);
-  }
-}
-
-export function readStoredBiome(): BiomeMode {
-  try {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem(BIOME_STORAGE_KEY);
-      if (isBiomeMode(saved)) return saved;
-    }
-  } catch {
-    // Fallback to default Lavender Meadow biome.
-  }
-  return 'lavender';
-}
-
-export function persistBiome(biome: BiomeMode): void {
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(BIOME_STORAGE_KEY, biome);
-    }
-  } catch {
-    // Ignore storage errors cleanly.
   }
 }

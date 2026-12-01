@@ -43,8 +43,7 @@
     "work": "Work",
     "interests": "Interests",
     "contact": "Contact",
-    "biomeLavender": "Lavender Meadow",
-    "biomeMeadow": "Sunlit Meadow"
+    "biomeLavender": "Lavender Meadow"
   },
   "home": {
     "greeting": "Hi, I am Aldiyar.",
@@ -57,7 +56,6 @@
     "nextQuoteLabel": "Next note",
     "ctaPrimary": "Read my story",
     "ctaSecondary": "Explore work",
-    "biomeCardLabel": "Active backdrop scene",
     "stats": [
       {
         "label": "Roots & School",
@@ -332,12 +330,12 @@
         "title": "Games & Cozy Pixel Worlds",
         "subtitle": "CS:GO, Standoff 2 & Meadow Aesthetics",
         "description": "From competitive squad matches with friends during quarantine to quiet pastel pixel scenes that inspired the colors and flat cartridge frames of this site.",
-        "slotNote": "Palettes derived strictly offline from Lavender Meadow and Sunlit Oak moodboards"
+        "slotNote": "Palette derived strictly offline from the Lavender Meadow moodboard"
       }
     ],
     "allShelfHeading": "Everything on the shelf",
     "paletteCardTitle": "How the Moodboard Shaped This Site",
-    "paletteCardBody": "Two personal moodboard references (lavender meadow dusk and sunlit oak meadow) provided the colors and cozy pixel atmosphere, while anime fan images were intentionally excluded. Every SVG sprite and backdrop is 100% original code so zero copyrighted third-party artwork is published.",
+    "paletteCardBody": "A personal lavender meadow dusk moodboard provided the pastel colors and cozy pixel atmosphere, while anime fan images were intentionally excluded. Every SVG sprite and backdrop is 100% original code so zero copyrighted third-party artwork is published.",
     "prevLinkLabel": "Back to Work",
     "nextLinkLabel": "Continue to Contact & Privacy"
   },
