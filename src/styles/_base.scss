@@ -7,38 +7,33 @@
 html {
   overflow-y: auto;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--lav-muted) transparent;
-  background: linear-gradient(
-    to bottom,
-    var(--lav-sky-top) 0%,
-    var(--lav-sky-mid) 55%,
-    var(--lav-sage) 100%
-  );
+  background-color: var(--lav-sky-top);
+}
 
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
 
-  &::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
 
-  &::-webkit-scrollbar-track {
-    background: transparent;
-    border: none;
-  }
+::-webkit-scrollbar-track {
+  background: transparent;
+  border: none;
+}
 
-  &::-webkit-scrollbar-thumb {
-    background: var(--lav-muted);
-    border: 1px solid var(--lav-ink);
-  }
+::-webkit-scrollbar-thumb {
+  background: #9880c4;
+  border: 1px solid var(--lav-ink);
+}
 
-  &::-webkit-scrollbar-thumb:hover {
-    background: var(--lav-ink);
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: #7d63ad;
 }
 
 html,
@@ -48,7 +43,7 @@ body {
   min-height: 100%;
   font-family: var(--font-pixel);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.4;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
