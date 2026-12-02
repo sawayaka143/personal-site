@@ -1,9 +1,10 @@
 import './styles/main.scss';
-import { renderPageShell } from './components/shell';
+import { renderPageShell, updateShellNavState } from './components/shell';
 import type { ContactInput } from './contact/validator';
 import {
   applyDocumentMetadata,
   getDictionary,
+  isLocaleCode,
   persistLocale,
   readStoredLocale,
   syncLocaleUrl
@@ -14,9 +15,14 @@ import { renderInterestsPage } from './pages/interests';
 import { renderNotFoundPage } from './pages/notFound';
 import { renderStoryPage } from './pages/story';
 import { bindWorkEvents, renderWorkPage, type WorkState } from './pages/work';
-import type { LocaleCode, PageId } from './types';
+import { resolvePageIdFromPath, shouldInterceptLinkClick } from './router';
+import type { LocaleCode, LocaleDictionary, PageId } from './types';
 
 function detectPageId(): PageId {
+  const fromPath = resolvePageIdFromPath(window.location.pathname);
+  if (fromPath) {
+    return fromPath;
+  }
   const raw = document.body.dataset.page;
   switch (raw) {
     case 'home':
@@ -34,39 +40,105 @@ function detectPageId(): PageId {
 const appRoot = document.querySelector<HTMLElement>('#app');
 
 if (appRoot) {
-  const pageId = detectPageId();
+  let pageId: PageId = detectPageId();
   let activeLocale: LocaleCode = readStoredLocale();
 
   const homeState: HomeState = { quoteIndex: 0 };
   const workState: WorkState = { filter: 'all' };
   const contactDraft: ContactInput = { name: '', email: '', message: '' };
 
+  const renderCurrentPageHtml = (dict: LocaleDictionary): string => {
+    switch (pageId) {
+      case 'home':
+        return renderHomePage(dict, homeState);
+      case 'story':
+        return renderStoryPage(dict);
+      case 'work':
+        return renderWorkPage(dict, workState);
+      case 'interests':
+        return renderInterestsPage(dict);
+      case 'contact':
+        return renderContactPage(dict, contactDraft);
+      default:
+        return renderNotFoundPage(dict);
+    }
+  };
+
+  const bindCurrentPageEvents = (container: HTMLElement, dict: LocaleDictionary): void => {
+    if (pageId === 'home') {
+      bindHomeEvents(container, dict, homeState, () =>
+        renderRouteContent({ preserveScroll: true, restoreSelector: '[data-next-quote]' })
+      );
+    } else if (pageId === 'work') {
+      bindWorkEvents(container, workState, (selector) =>
+        renderRouteContent({ preserveScroll: true, restoreSelector: selector })
+      );
+    } else if (pageId === 'contact') {
+      bindContactEvents(container, dict, contactDraft);
+    }
+  };
+
+  const renderRouteContent = (options?: {
+    preserveScroll?: boolean;
+    restoreSelector?: string;
+    hash?: string;
+    animate?: boolean;
+  }): void => {
+    const mainEl = appRoot.querySelector<HTMLElement>('#main-content');
+    if (!mainEl) {
+      renderApp(options?.restoreSelector);
+      return;
+    }
+
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const dict = getDictionary(activeLocale);
+
+    document.body.dataset.page = pageId;
+    applyDocumentMetadata(dict, pageId);
+    updateShellNavState(appRoot, pageId);
+
+    mainEl.innerHTML = renderCurrentPageHtml(dict);
+    if (options?.animate) {
+      mainEl.classList.remove('is-entering');
+      void mainEl.offsetWidth;
+      mainEl.classList.add('is-entering');
+    }
+
+    bindCurrentPageEvents(mainEl, dict);
+
+    if (options?.preserveScroll) {
+      window.scrollTo(scrollX, scrollY);
+    } else if (options?.hash) {
+      const target = document.getElementById(options.hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+      } else {
+        window.scrollTo(0, 0);
+      }
+    } else {
+      window.scrollTo(0, 0);
+    }
+
+    if (options?.restoreSelector) {
+      appRoot.querySelector<HTMLElement>(options.restoreSelector)?.focus({ preventScroll: true });
+    } else if (!options?.preserveScroll) {
+      mainEl.focus({ preventScroll: true });
+    }
+  };
+
   const renderApp = (restoreSelector?: string): void => {
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     const dict = getDictionary(activeLocale);
 
+    document.body.dataset.page = pageId;
     applyDocumentMetadata(dict, pageId);
-
-    let pageHtml = '';
-    if (pageId === 'home') {
-      pageHtml = renderHomePage(dict, homeState);
-    } else if (pageId === 'story') {
-      pageHtml = renderStoryPage(dict);
-    } else if (pageId === 'work') {
-      pageHtml = renderWorkPage(dict, workState);
-    } else if (pageId === 'interests') {
-      pageHtml = renderInterestsPage(dict);
-    } else if (pageId === 'contact') {
-      pageHtml = renderContactPage(dict, contactDraft);
-    } else {
-      pageHtml = renderNotFoundPage(dict);
-    }
 
     appRoot.innerHTML = renderPageShell({
       dict,
       pageId,
-      pageContentHtml: pageHtml
+      pageContentHtml: renderCurrentPageHtml(dict)
     });
 
     appRoot.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
@@ -80,12 +152,9 @@ if (appRoot) {
       });
     });
 
-    if (pageId === 'home') {
-      bindHomeEvents(appRoot, dict, homeState, () => renderApp('[data-next-quote]'));
-    } else if (pageId === 'work') {
-      bindWorkEvents(appRoot, workState, (selector) => renderApp(selector));
-    } else if (pageId === 'contact') {
-      bindContactEvents(appRoot, dict, contactDraft);
+    const mainEl = appRoot.querySelector<HTMLElement>('#main-content');
+    if (mainEl) {
+      bindCurrentPageEvents(mainEl, dict);
     }
 
     window.scrollTo(scrollX, scrollY);
@@ -94,6 +163,59 @@ if (appRoot) {
       appRoot.querySelector<HTMLElement>(restoreSelector)?.focus({ preventScroll: true });
     }
   };
+
+  appRoot.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const anchor = target.closest<HTMLAnchorElement>('a[href]');
+    if (!anchor) return;
+
+    const nav = shouldInterceptLinkClick(event, anchor, window.location);
+    if (!nav) return;
+
+    event.preventDefault();
+
+    const queryLang = nav.url.searchParams.get('lang');
+    const nextLocale = isLocaleCode(queryLang) ? queryLang : activeLocale;
+    if (!queryLang) {
+      nav.url.searchParams.set('lang', nextLocale);
+    }
+
+    if (nav.pageId === pageId && nextLocale === activeLocale && !nav.url.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    window.history.pushState(
+      { pageId: nav.pageId },
+      '',
+      `${nav.url.pathname}${nav.url.search}${nav.url.hash}`
+    );
+
+    pageId = nav.pageId;
+    if (nextLocale !== activeLocale) {
+      activeLocale = nextLocale;
+      persistLocale(activeLocale);
+      renderApp();
+      window.scrollTo(0, 0);
+    } else {
+      renderRouteContent({ hash: nav.url.hash, animate: true });
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    const nextPageId = detectPageId();
+    const nextLocale = readStoredLocale();
+    pageId = nextPageId;
+
+    if (nextLocale !== activeLocale) {
+      activeLocale = nextLocale;
+      renderApp();
+      window.scrollTo(0, 0);
+    } else {
+      renderRouteContent({ hash: window.location.hash, animate: true });
+    }
+  });
 
   renderApp();
 }

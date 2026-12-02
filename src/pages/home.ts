@@ -39,10 +39,15 @@ export function renderHomePage(
         </div>
       </div>
 
-      <div class="hero-companion">
-        ${companionSvg}
-        <span class="hero-companion__label">${escapeHtml(biomeLabel)}</span>
-      </div>
+      <aside class="hero-companion" aria-label="${escapeHtml(biomeLabel)}">
+        <div class="hero-companion__bar">
+          <span class="pill-badge">${escapeHtml(biomeLabel)}</span>
+        </div>
+        <div class="hero-companion__stage">
+          ${companionSvg}
+        </div>
+        <p class="hero-companion__meta">${escapeHtml(dict.meta.location)}</p>
+      </aside>
     </section>
 
     <section class="panel" aria-label="Snapshot">

@@ -6,8 +6,13 @@ const ALL_PAGES = [...MAIN_PAGES, '404.html'];
 const FORBIDDEN_ID = ['24B', '031', '763'].join('');
 
 test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E-12)', () => {
-  test('E2E-01: navigates across all 5 main pages while preserving ?lang=ru', async ({ page }) => {
+  test('E2E-01: navigates across all 5 main pages without full reload while preserving ?lang=ru', async ({
+    page
+  }) => {
     await page.goto('/index.html');
+    await page.evaluate(() => {
+      (window as Window & { __spaAlive?: boolean }).__spaAlive = true;
+    });
     await page.locator('[data-lang="ru"]').click();
     await expect(page).toHaveURL(/lang=ru/);
 
@@ -26,6 +31,16 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
 
     await page.locator('.spine-nav a[href*="index.html"]').click();
     await expect(page).toHaveURL(/index\.html\?lang=ru/);
+
+    expect(
+      await page.evaluate(() => (window as Window & { __spaAlive?: boolean }).__spaAlive)
+    ).toBe(true);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/contact\.html\?lang=ru/);
+    expect(
+      await page.evaluate(() => (window as Window & { __spaAlive?: boolean }).__spaAlive)
+    ).toBe(true);
   });
 
   test('E2E-02: renders all 6 truthful Story chapters with zero private identifiers', async ({

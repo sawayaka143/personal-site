@@ -23,6 +23,18 @@ const LANG_LABELS: Record<LocaleCode, string> = {
   kk: 'ҚАЗ'
 };
 
+export function updateShellNavState(root: HTMLElement, pageId: PageId): void {
+  root.querySelectorAll<HTMLAnchorElement>('.spine-nav__link[data-nav-page]').forEach((link) => {
+    const isCurrent = link.dataset.navPage === pageId;
+    link.classList.toggle('is-current', isCurrent);
+    if (isCurrent) {
+      link.setAttribute('aria-current', 'page');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  });
+}
+
 export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOptions): string {
   const backdropSvg = pixelLavenderBackdropSvg();
 
@@ -43,6 +55,7 @@ export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOp
     return `<a
       href="${escapeHtml(href)}"
       class="spine-nav__link ${isCurrent ? 'is-current' : ''}"
+      data-nav-page="${route.page}"
       ${isCurrent ? 'aria-current="page"' : ''}
     >${escapeHtml(label)}</a>`;
   }).join('');
