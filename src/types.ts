@@ -85,6 +85,10 @@ export interface LocaleDictionary {
     greeting: string;
     intro: string;
     quotes: string[];
+    milestoneNotes: Record<string, string>;
+    rareNotes: string[];
+    ultraRareNote: string;
+    catButtonLabel: string;
     nextQuoteLabel: string;
     ctaPrimary: string;
     ctaSecondary: string;

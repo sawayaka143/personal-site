@@ -10,7 +10,12 @@ import {
   syncLocaleUrl
 } from './i18n/engine';
 import { bindContactEvents, renderContactPage } from './pages/contact';
-import { bindHomeEvents, type HomeState, renderHomePage } from './pages/home';
+import {
+  bindHomeEvents,
+  createInitialHomeState,
+  type HomeState,
+  renderHomePage
+} from './pages/home';
 import { renderInterestsPage } from './pages/interests';
 import { renderNotFoundPage } from './pages/notFound';
 import { renderStoryPage } from './pages/story';
@@ -43,7 +48,7 @@ if (appRoot) {
   let pageId: PageId = detectPageId();
   let activeLocale: LocaleCode = readStoredLocale();
 
-  const homeState: HomeState = { quoteIndex: 0 };
+  const homeState: HomeState = createInitialHomeState();
   const workState: WorkState = { filter: 'all' };
   const contactDraft: ContactInput = { name: '', email: '', message: '' };
 
@@ -66,8 +71,8 @@ if (appRoot) {
 
   const bindCurrentPageEvents = (container: HTMLElement, dict: LocaleDictionary): void => {
     if (pageId === 'home') {
-      bindHomeEvents(container, dict, homeState, () =>
-        renderRouteContent({ preserveScroll: true, restoreSelector: '[data-next-quote]' })
+      bindHomeEvents(container, dict, homeState, (selector) =>
+        renderRouteContent({ preserveScroll: true, restoreSelector: selector })
       );
     } else if (pageId === 'work') {
       bindWorkEvents(container, workState, (selector) =>

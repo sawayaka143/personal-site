@@ -51,8 +51,22 @@
     "quotes": [
       "Born in Uralsk, graduated from School #42 \"Aq niet\", now building software and playing electric guitar between Almaty nights.",
       "I built a personal Guitar Tuner app for both iOS and Android so I always have a clean tuner beside my amp and sketchbook.",
+      "Outside code editors, I write electric guitar instrumentals and hope to pick up piano, Kazakh dombyra, classical guitar, and violin.",
+      "I keep paper sketchbooks for faces and quiet scenes, and read manga whenever I can track down physical volumes in Kazakhstan.",
       "AI tools can draft a lot through prompts, yet part of me misses learning an instrument or drawing a scene entirely note by note and line by line."
     ],
+    "milestoneNotes": {
+      "8": "Hey, are you really reading all of these? Most visitors stop after two clicks.",
+      "18": "Click #18. At this point we are basically hanging out in the meadow together.",
+      "30": "Click #30. No secret boss fight here, just genuine appreciation that you stayed."
+    },
+    "rareNotes": [
+      "Rare note (1/16): I built that Guitar Tuner app mostly so I never had to hunt for a clip-on tuner near my amp.",
+      "Rare note (1/16): Still clicking? The pixel cat on the right is keeping score.",
+      "Rare note (1/16): Half of my best ideas show up on scrap paper before they ever touch a keyboard."
+    ],
+    "ultraRareNote": "Ultra-rare signal (1/32): Late Almaty night, guitar beside the desk, and the meadow sky just shifted to twilight.",
+    "catButtonLabel": "Interact with the pixel cat in the meadow",
     "nextQuoteLabel": "Next note",
     "ctaPrimary": "Read my story",
     "ctaSecondary": "Explore work",

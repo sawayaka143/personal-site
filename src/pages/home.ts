@@ -1,10 +1,116 @@
-import { pixelMeadowCatSvg } from '../art/pixelSprites';
+import {
+  pixelCozyCatSvg,
+  pixelGuitarSvg,
+  pixelMangaSvg,
+  pixelSketchbookSvg
+} from '../art/pixelSprites';
 import { buildLocalizedHref } from '../i18n/engine';
 import type { LocaleDictionary } from '../types';
 import { escapeHtml } from '../utils/html';
 
+export type NoteKind = 'normal' | 'milestone' | 'rare' | 'ultra';
+
 export interface HomeState {
   quoteIndex: number;
+  clickCount: number;
+  activeNoteKind: NoteKind;
+  activeMilestoneKey: string | null;
+  activeRareIndex: number | null;
+  twilightSky: boolean;
+  catReaction: string | null;
+}
+
+const CAT_REACTIONS = ['Zzz', '♪', '♥'] as const;
+
+export function createInitialHomeState(): HomeState {
+  return {
+    quoteIndex: 0,
+    clickCount: 0,
+    activeNoteKind: 'normal',
+    activeMilestoneKey: null,
+    activeRareIndex: null,
+    twilightSky: false,
+    catReaction: null
+  };
+}
+
+export function resolveHomeQuote(dict: LocaleDictionary, state: HomeState): string {
+  const h = dict.home;
+  if (state.activeNoteKind === 'ultra') {
+    return h.ultraRareNote;
+  }
+  if (state.activeNoteKind === 'milestone' && state.activeMilestoneKey) {
+    return h.milestoneNotes[state.activeMilestoneKey] ?? h.quotes[state.quoteIndex % h.quotes.length] ?? '';
+  }
+  if (state.activeNoteKind === 'rare' && state.activeRareIndex !== null && h.rareNotes.length > 0) {
+    return h.rareNotes[state.activeRareIndex % h.rareNotes.length] ?? h.quotes[0] ?? '';
+  }
+  return h.quotes[state.quoteIndex % h.quotes.length] ?? h.quotes[0] ?? '';
+}
+
+export function advanceHomeNote(
+  state: HomeState,
+  dict: LocaleDictionary,
+  rng: () => number = Math.random
+): void {
+  const h = dict.home;
+  state.clickCount += 1;
+
+  const milestoneKey = String(state.clickCount);
+  if (Object.prototype.hasOwnProperty.call(h.milestoneNotes, milestoneKey)) {
+    state.activeNoteKind = 'milestone';
+    state.activeMilestoneKey = milestoneKey;
+    state.activeRareIndex = null;
+    state.catReaction = state.clickCount >= 30 ? '★' : '?';
+    if (state.clickCount >= 30) {
+      state.twilightSky = true;
+    }
+    return;
+  }
+
+  if (state.clickCount >= 2) {
+    const roll = rng();
+    if (roll < 1 / 32) {
+      state.activeNoteKind = 'ultra';
+      state.activeMilestoneKey = null;
+      state.activeRareIndex = null;
+      state.twilightSky = true;
+      state.catReaction = '★';
+      return;
+    }
+    if (roll < 1 / 32 + 1 / 16 && h.rareNotes.length > 0) {
+      state.activeNoteKind = 'rare';
+      state.activeMilestoneKey = null;
+      state.activeRareIndex = Math.floor(rng() * h.rareNotes.length);
+      state.catReaction = '♪';
+      return;
+    }
+  }
+
+  state.quoteIndex = (state.quoteIndex + 1) % h.quotes.length;
+  state.activeNoteKind = 'normal';
+  state.activeMilestoneKey = null;
+  state.activeRareIndex = null;
+  state.catReaction = null;
+}
+
+export function interactWithCat(
+  state: HomeState,
+  rng: () => number = Math.random
+): void {
+  const idx = state.catReaction
+    ? CAT_REACTIONS.indexOf(state.catReaction as (typeof CAT_REACTIONS)[number])
+    : -1;
+  if (idx === -1) {
+    state.catReaction = CAT_REACTIONS[0];
+  } else {
+    state.catReaction =
+      idx + 1 < CAT_REACTIONS.length ? (CAT_REACTIONS[idx + 1] ?? null) : null;
+  }
+
+  if (rng() < 1 / 16) {
+    state.twilightSky = !state.twilightSky;
+  }
 }
 
 export function renderHomePage(
@@ -12,9 +118,8 @@ export function renderHomePage(
   state: HomeState
 ): string {
   const h = dict.home;
-  const quote = h.quotes[state.quoteIndex % h.quotes.length] ?? h.quotes[0];
-  const biomeLabel = dict.nav.biomeLavender;
-  const companionSvg = pixelMeadowCatSvg();
+  const quote = resolveHomeQuote(dict, state);
+  const isSpecialNote = state.activeNoteKind !== 'normal';
 
   return `
     <section class="panel panel--hero">
@@ -22,11 +127,13 @@ export function renderHomePage(
         <h1>${escapeHtml(h.greeting)}</h1>
         <p class="lead">${escapeHtml(h.intro)}</p>
 
-        <div class="quote-box">
+        <div class="quote-box ${isSpecialNote ? 'is-special' : ''}" data-quote-box>
           <p class="quote-box__text">${escapeHtml(quote)}</p>
-          <button type="button" class="pixel-btn pixel-btn--small" data-next-quote>
-            ${escapeHtml(h.nextQuoteLabel)}
-          </button>
+          <div class="quote-box__actions">
+            <button type="button" class="pixel-btn pixel-btn--small" data-next-quote>
+              ${escapeHtml(h.nextQuoteLabel)}
+            </button>
+          </div>
         </div>
 
         <div class="cta-row">
@@ -39,14 +146,25 @@ export function renderHomePage(
         </div>
       </div>
 
-      <aside class="hero-companion" aria-label="${escapeHtml(biomeLabel)}">
-        <div class="hero-companion__bar">
-          <span class="pill-badge">${escapeHtml(biomeLabel)}</span>
-        </div>
-        <div class="hero-companion__stage">
-          ${companionSvg}
-        </div>
-        <p class="hero-companion__meta">${escapeHtml(dict.meta.location)}</p>
+      <aside class="hero-companion" aria-label="${escapeHtml(dict.nav.biomeLavender)}">
+        <button
+          type="button"
+          class="hero-companion__stage ${state.twilightSky ? 'is-twilight' : ''}"
+          data-cat-stage
+          aria-label="${escapeHtml(h.catButtonLabel)}"
+        >
+          ${
+            state.catReaction
+              ? `<span class="cat-bubble" aria-hidden="true">${escapeHtml(state.catReaction)}</span>`
+              : ''
+          }
+          <span class="hero-companion__scene" aria-hidden="true">
+            ${pixelSketchbookSvg('pixel-sprite pixel-sprite--prop pixel-sprite--prop-left')}
+            ${pixelCozyCatSvg('pixel-sprite pixel-sprite--hero-cat')}
+            ${pixelGuitarSvg('pixel-sprite pixel-sprite--prop pixel-sprite--prop-guitar')}
+            ${pixelMangaSvg('pixel-sprite pixel-sprite--prop pixel-sprite--prop-right')}
+          </span>
+        </button>
       </aside>
     </section>
 
@@ -90,10 +208,21 @@ export function bindHomeEvents(
   root: HTMLElement,
   dict: LocaleDictionary,
   state: HomeState,
-  onRerender: () => void
+  onRerender: (restoreSelector?: string) => void
 ): void {
-  root.querySelector('[data-next-quote]')?.addEventListener('click', () => {
-    state.quoteIndex = (state.quoteIndex + 1) % dict.home.quotes.length;
-    onRerender();
+  root.querySelector('[data-quote-box]')?.addEventListener('click', (event) => {
+    const selection = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() : '';
+    if (selection) {
+      return;
+    }
+    const clickedButton =
+      event.target instanceof Element && Boolean(event.target.closest('[data-next-quote]'));
+    advanceHomeNote(state, dict);
+    onRerender(clickedButton ? '[data-next-quote]' : undefined);
+  });
+
+  root.querySelector('[data-cat-stage]')?.addEventListener('click', () => {
+    interactWithCat(state);
+    onRerender('[data-cat-stage]');
   });
 }
