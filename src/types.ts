@@ -1,4 +1,6 @@
 export type LocaleCode = 'en' | 'ru' | 'kk';
+
+export type CatReactionKey = 'zzz' | 'note' | 'heart' | 'question' | 'star';
 export type PageId = 'home' | 'story' | 'work' | 'interests' | 'contact' | 'not-found';
 export type WorkCategory = 'all' | 'mobile' | 'coursework' | 'craft';
 export type ShelfItemId = 'guitar' | 'sketchbook' | 'manga' | 'sports' | 'games';
@@ -79,18 +81,25 @@ export interface LocaleDictionary {
     work: string;
     interests: string;
     contact: string;
-    biomeLavender: string;
+    mobileHome: string;
+    mobileStory: string;
+    mobileWork: string;
+    mobileInterests: string;
+    mobileContact: string;
   };
   home: {
     greeting: string;
     intro: string;
-    quotes: string[];
+    companionStageLabel: string;
+    snapshotAriaLabel: string;
+    homeNotes: string[];
     milestoneNotes: Record<string, string>;
     rareNotes: string[];
     ultraRareNote: string;
     catButtonLabel: string;
     catPrompt: string;
-    nextQuoteLabel: string;
+    catReactions: Record<CatReactionKey, { bubble: string; status: string }>;
+    nextNoteLabel: string;
     ctaPrimary: string;
     ctaSecondary: string;
     stats: SnapshotStat[];
@@ -100,6 +109,8 @@ export interface LocaleDictionary {
   story: {
     heading: string;
     subheading: string;
+    overviewAriaLabel: string;
+    chaptersAriaLabel: string;
     routeSteps: string[];
     chapters: ChapterItem[];
     prevLinkLabel: string;
@@ -121,9 +132,7 @@ export interface LocaleDictionary {
   interests: {
     heading: string;
     subheading: string;
-    tablistLabel: string;
     items: ShelfItem[];
-    allShelfHeading: string;
     paletteCardTitle: string;
     paletteCardBody: string;
     prevLinkLabel: string;
@@ -137,6 +146,7 @@ export interface LocaleDictionary {
     emailValue: string;
     githubLabel: string;
     githubUrl: string;
+    githubHandle: string;
     formHeading: string;
     nameLabel: string;
     namePlaceholder: string;

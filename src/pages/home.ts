@@ -12,135 +12,33 @@ import {
   startTypewriter,
   type TypewriterHandle
 } from '../utils/typewriter';
+import {
+  advanceHomeNote,
+  type HomeState,
+  interactWithCat,
+  resolveHomeNote
+} from './homeState';
 
-export type NoteKind = 'normal' | 'milestone' | 'rare' | 'ultra';
-
-export interface HomeState {
-  quoteIndex: number;
-  clickCount: number;
-  activeNoteKind: NoteKind;
-  activeMilestoneKey: string | null;
-  activeRareIndex: number | null;
-  twilightSky: boolean;
-  catReaction: string | null;
-  catTouched: boolean;
-  revealedNoteText: string | null;
-}
-
-const CAT_REACTIONS = ['Zzz', '♪', '♥'] as const;
 let activeTypewriter: TypewriterHandle | null = null;
-
-export function createInitialHomeState(): HomeState {
-  return {
-    quoteIndex: 0,
-    clickCount: 0,
-    activeNoteKind: 'normal',
-    activeMilestoneKey: null,
-    activeRareIndex: null,
-    twilightSky: false,
-    catReaction: null,
-    catTouched: false,
-    revealedNoteText: null
-  };
-}
-
-export function resolveHomeQuote(dict: LocaleDictionary, state: HomeState): string {
-  const h = dict.home;
-  if (state.activeNoteKind === 'ultra') {
-    return h.ultraRareNote;
-  }
-  if (state.activeNoteKind === 'milestone' && state.activeMilestoneKey) {
-    return h.milestoneNotes[state.activeMilestoneKey] ?? h.quotes[state.quoteIndex % h.quotes.length] ?? '';
-  }
-  if (state.activeNoteKind === 'rare' && state.activeRareIndex !== null && h.rareNotes.length > 0) {
-    return h.rareNotes[state.activeRareIndex % h.rareNotes.length] ?? h.quotes[0] ?? '';
-  }
-  return h.quotes[state.quoteIndex % h.quotes.length] ?? h.quotes[0] ?? '';
-}
-
-export function advanceHomeNote(
-  state: HomeState,
-  dict: LocaleDictionary,
-  rng: () => number = Math.random
-): void {
-  const h = dict.home;
-  state.clickCount += 1;
-
-  const milestoneKey = String(state.clickCount);
-  if (Object.prototype.hasOwnProperty.call(h.milestoneNotes, milestoneKey)) {
-    state.activeNoteKind = 'milestone';
-    state.activeMilestoneKey = milestoneKey;
-    state.activeRareIndex = null;
-    state.catReaction = state.clickCount >= 30 ? '★' : '?';
-    if (state.clickCount >= 30) {
-      state.twilightSky = true;
-    }
-    return;
-  }
-
-  if (state.clickCount >= 2) {
-    const roll = rng();
-    if (roll < 1 / 32) {
-      state.activeNoteKind = 'ultra';
-      state.activeMilestoneKey = null;
-      state.activeRareIndex = null;
-      state.twilightSky = true;
-      state.catReaction = '★';
-      return;
-    }
-    if (roll < 1 / 32 + 1 / 16 && h.rareNotes.length > 0) {
-      state.activeNoteKind = 'rare';
-      state.activeMilestoneKey = null;
-      state.activeRareIndex = Math.floor(rng() * h.rareNotes.length);
-      state.catReaction = '♪';
-      return;
-    }
-  }
-
-  state.quoteIndex = (state.quoteIndex + 1) % h.quotes.length;
-  state.activeNoteKind = 'normal';
-  state.activeMilestoneKey = null;
-  state.activeRareIndex = null;
-  state.catReaction = null;
-}
-
-export function interactWithCat(
-  state: HomeState,
-  rng: () => number = Math.random
-): void {
-  state.catTouched = true;
-  const idx = state.catReaction
-    ? CAT_REACTIONS.indexOf(state.catReaction as (typeof CAT_REACTIONS)[number])
-    : -1;
-  if (idx === -1) {
-    state.catReaction = CAT_REACTIONS[0];
-  } else {
-    state.catReaction =
-      idx + 1 < CAT_REACTIONS.length ? (CAT_REACTIONS[idx + 1] ?? null) : null;
-  }
-
-  if (rng() < 1 / 16) {
-    state.twilightSky = !state.twilightSky;
-  }
-}
 
 export function renderHomePage(
   dict: LocaleDictionary,
   state: HomeState
 ): string {
   const h = dict.home;
-  const quote = resolveHomeQuote(dict, state);
-  const isSpecialNote = state.activeNoteKind !== 'normal';
-  const showInstant = state.revealedNoteText === quote || prefersReducedMotion();
+  const note = resolveHomeNote(dict, state);
+  const isSpecialNote = state.activeNote.kind !== 'normal';
+  const showInstant = state.revealedNoteText === note || prefersReducedMotion();
   if (showInstant) {
-    state.revealedNoteText = quote;
+    state.revealedNoteText = note;
   }
 
-  const quoteTextHtml = showInstant
-    ? `<p class="quote-box__text" data-quote-text>${escapeHtml(quote)}</p>`
-    : `<p class="quote-box__text" data-quote-text><span class="sr-only">${escapeHtml(quote)}</span><span data-quote-typed aria-hidden="true"></span><span class="quote-box__cursor" data-quote-cursor aria-hidden="true">▌</span></p>`;
+  const noteTextHtml = showInstant
+    ? `<p class="home-note__text" data-home-note-text>${escapeHtml(note)}</p>`
+    : `<p class="home-note__text" data-home-note-text><span class="sr-only">${escapeHtml(note)}</span><span data-home-note-typed aria-hidden="true"></span><span class="home-note__cursor" data-home-note-cursor aria-hidden="true">▌</span></p>`;
 
-  const catBubbleText = state.catReaction ?? (!state.catTouched ? h.catPrompt : null);
+  const reactionCopy = state.catReaction ? h.catReactions[state.catReaction] : null;
+  const catBubbleText = reactionCopy?.bubble ?? (!state.catTouched ? h.catPrompt : null);
 
   return `
     <section class="panel panel--hero">
@@ -148,11 +46,11 @@ export function renderHomePage(
         <h1>${escapeHtml(h.greeting)}</h1>
         <p class="lead">${escapeHtml(h.intro)}</p>
 
-        <div class="quote-box ${isSpecialNote ? 'is-special' : ''}" data-quote-box>
-          ${quoteTextHtml}
-          <div class="quote-box__actions">
-            <button type="button" class="pixel-btn pixel-btn--small" data-next-quote>
-              ${escapeHtml(h.nextQuoteLabel)}
+        <div class="home-note ${isSpecialNote ? 'is-special' : ''}" data-home-note>
+          ${noteTextHtml}
+          <div class="home-note__actions">
+            <button type="button" class="pixel-btn pixel-btn--small" data-next-note>
+              ${escapeHtml(h.nextNoteLabel)}
             </button>
           </div>
         </div>
@@ -167,12 +65,15 @@ export function renderHomePage(
         </div>
       </div>
 
-      <aside class="hero-companion" aria-label="${escapeHtml(dict.nav.biomeLavender)}">
+      <aside class="hero-companion" aria-label="${escapeHtml(h.companionStageLabel)}">
         ${
           catBubbleText
             ? `<span class="cat-bubble ${!state.catReaction ? 'cat-bubble--prompt' : ''}" aria-hidden="true">${escapeHtml(catBubbleText)}</span>`
             : ''
         }
+        <span class="sr-only" aria-live="polite" data-cat-status>${
+          reactionCopy ? escapeHtml(reactionCopy.status) : ''
+        }</span>
         <button
           type="button"
           class="hero-companion__stage ${state.twilightSky ? 'is-twilight' : ''}"
@@ -189,7 +90,7 @@ export function renderHomePage(
       </aside>
     </section>
 
-    <section class="panel" aria-label="Snapshot">
+    <section class="panel" aria-label="${escapeHtml(h.snapshotAriaLabel)}">
       <div class="stats-grid">
         ${h.stats
           .map(
@@ -234,38 +135,42 @@ export function bindHomeEvents(
   activeTypewriter?.cancel();
   activeTypewriter = null;
 
-  const quote = resolveHomeQuote(dict, state);
-  const typedEl = root.querySelector<HTMLElement>('[data-quote-typed]');
-  const cursorEl = root.querySelector<HTMLElement>('[data-quote-cursor]');
-  if (typedEl && state.revealedNoteText !== quote) {
+  const note = resolveHomeNote(dict, state);
+  const typedEl = root.querySelector<HTMLElement>('[data-home-note-typed]');
+  const cursorEl = root.querySelector<HTMLElement>('[data-home-note-cursor]');
+  if (typedEl && state.revealedNoteText !== note) {
     activeTypewriter = startTypewriter({
       typedEl,
       cursorEl,
-      fullText: quote,
+      fullText: note,
       onComplete: () => {
-        state.revealedNoteText = quote;
+        state.revealedNoteText = note;
       }
     });
   }
 
-  root.querySelector('[data-quote-box]')?.addEventListener('click', (event) => {
-    const selection = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() : '';
-    if (selection) {
-      return;
-    }
-    const clickedButton =
-      event.target instanceof Element && Boolean(event.target.closest('[data-next-quote]'));
-
-    if (!clickedButton && activeTypewriter && !activeTypewriter.isDone()) {
-      activeTypewriter.finish();
-      return;
-    }
-
+  const triggerNextNote = (restoreSelector?: string): void => {
     activeTypewriter?.cancel();
     activeTypewriter = null;
     state.revealedNoteText = null;
     advanceHomeNote(state, dict);
-    onRerender(clickedButton ? '[data-next-quote]' : undefined);
+    onRerender(restoreSelector);
+  };
+
+  root.querySelector('[data-home-note]')?.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('[data-next-note]')) return;
+
+    if (activeTypewriter && !activeTypewriter.isDone()) {
+      activeTypewriter.finish();
+      return;
+    }
+
+    triggerNextNote();
+  });
+
+  root.querySelector('[data-next-note]')?.addEventListener('click', () => {
+    triggerNextNote('[data-next-note]');
   });
 
   root.querySelector('[data-cat-stage]')?.addEventListener('click', () => {

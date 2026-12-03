@@ -21,17 +21,41 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
           <h2 class="section-heading">${escapeHtml(c.channelsHeading)}</h2>
           <dl class="channel-list">
             <dt>${escapeHtml(c.emailLabel)}</dt>
-            <dd><a href="mailto:${escapeHtml(c.emailValue)}">${escapeHtml(c.emailValue)}</a></dd>
+            <dd>
+              <a class="channel-link" href="mailto:${escapeHtml(c.emailValue)}">
+                ${escapeHtml(c.emailValue)}
+              </a>
+            </dd>
             <dt>${escapeHtml(c.githubLabel)}</dt>
             <dd>
-              <a href="${escapeHtml(c.githubUrl)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(c.githubUrl)}
+              <a
+                class="channel-link"
+                href="${escapeHtml(c.githubUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                ${escapeHtml(c.githubHandle)}
               </a>
             </dd>
           </dl>
 
           <h3 class="subcard__title">${escapeHtml(c.privacyHeading)}</h3>
           <p class="subcard__body">${escapeHtml(c.privacyStatement)}</p>
+
+          <div class="boundary-lists">
+            <div>
+              <h4 class="boundary-lists__heading">${escapeHtml(c.publishedHeading)}</h4>
+              <ul class="bullet-list">
+                ${c.publishedItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+              </ul>
+            </div>
+            <div>
+              <h4 class="boundary-lists__heading">${escapeHtml(c.omittedHeading)}</h4>
+              <ul class="bullet-list">
+                ${c.omittedItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
         </div>
 
         <form class="subcard subcard--white contact-form" data-contact-form novalidate>
@@ -97,25 +121,6 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
           ></div>
         </form>
       </div>
-    </section>
-
-    <section class="panel">
-      <div class="cards-grid cards-grid--2">
-        <article class="subcard">
-          <h2 class="subcard__title">${escapeHtml(c.publishedHeading)}</h2>
-          <ul class="boundary-list">
-            ${c.publishedItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-        </article>
-
-        <article class="subcard subcard--white">
-          <h2 class="subcard__title">${escapeHtml(c.omittedHeading)}</h2>
-          <ul class="boundary-list">
-            ${c.omittedItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-          </ul>
-        </article>
-      </div>
-
       <div class="page-pager">
         <a class="pixel-btn" href="${escapeHtml(buildLocalizedHref('./interests.html', dict.code))}">
           ${escapeHtml(c.prevLinkLabel)}
@@ -127,6 +132,8 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
     </section>
   `;
 }
+
+const CONTACT_FIELDS: readonly (keyof ContactInput)[] = ['name', 'email', 'message'];
 
 function readFormInputs(form: HTMLFormElement): ContactInput {
   const data = new FormData(form);
@@ -142,10 +149,9 @@ function applyFieldErrors(
   fieldErrors: Partial<Record<keyof ContactInput, string>>,
   focusFirst = false
 ): void {
-  const fields: (keyof ContactInput)[] = ['name', 'email', 'message'];
   let firstInvalidEl: HTMLInputElement | HTMLTextAreaElement | null = null;
 
-  for (const field of fields) {
+  for (const field of CONTACT_FIELDS) {
     const control = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | null;
     const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
     const msg = fieldErrors[field];
@@ -195,6 +201,25 @@ function showSuccess(
   box.innerHTML = mailLink;
 }
 
+function syncAndValidateDraft(
+  form: HTMLFormElement,
+  feedback: HTMLElement,
+  dict: LocaleDictionary,
+  draft: ContactInput
+): ContactInput | null {
+  const current = readFormInputs(form);
+  draft.name = current.name;
+  draft.email = current.email;
+  draft.message = current.message;
+
+  const result = validateContactForm(current, dict);
+  if (!result.valid) {
+    showErrors(form, feedback, result.errors, result.fieldErrors);
+    return null;
+  }
+  return result.normalized;
+}
+
 export function bindContactEvents(
   root: HTMLElement,
   dict: LocaleDictionary,
@@ -206,8 +231,7 @@ export function bindContactEvents(
 
   if (!form || !feedback) return;
 
-  const fields: (keyof ContactInput)[] = ['name', 'email', 'message'];
-  for (const field of fields) {
+  for (const field of CONTACT_FIELDS) {
     const control = form.elements.namedItem(field) as HTMLInputElement | HTMLTextAreaElement | null;
     control?.addEventListener('input', () => {
       draft[field] = control.value;
@@ -219,42 +243,33 @@ export function bindContactEvents(
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const current = readFormInputs(form);
-    draft.name = current.name;
-    draft.email = current.email;
-    draft.message = current.message;
+    const normalized = syncAndValidateDraft(form, feedback, dict, draft);
+    if (!normalized) return;
 
-    const result = validateContactForm(current, dict);
-    if (!result.valid) {
-      showErrors(form, feedback, result.errors, result.fieldErrors);
-      return;
-    }
-    const mailtoUri = buildMailtoUri(result.normalized, dict);
+    const mailtoUri = buildMailtoUri(normalized, dict);
     showSuccess(form, feedback, dict.contact.validation.readyStatus, mailtoUri);
     window.location.href = mailtoUri;
   });
 
   copyBtn?.addEventListener('click', async () => {
-    const current = readFormInputs(form);
-    draft.name = current.name;
-    draft.email = current.email;
-    draft.message = current.message;
+    const normalized = syncAndValidateDraft(form, feedback, dict, draft);
+    if (!normalized) return;
 
-    const result = validateContactForm(current, dict);
-    if (!result.valid) {
-      showErrors(form, feedback, result.errors, result.fieldErrors);
-      return;
-    }
-    const draftText = buildPlainTextDraft(result.normalized, dict);
+    const draftText = buildPlainTextDraft(normalized, dict);
+    let copied = false;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(draftText);
-        showSuccess(form, feedback, dict.contact.copiedLabel);
-      } else {
-        showSuccess(form, feedback, `${dict.contact.copyFailedLabel}\n\n${draftText}`);
+        copied = true;
       }
     } catch {
-      showSuccess(form, feedback, `${dict.contact.copyFailedLabel}\n\n${draftText}`);
+      copied = false;
     }
+
+    showSuccess(
+      form,
+      feedback,
+      copied ? dict.contact.copiedLabel : `${dict.contact.copyFailedLabel}\n\n${draftText}`
+    );
   });
 }

@@ -23,3 +23,7 @@ _Avoid_: Translation file, language pack
 **Public Boundary**:
 The explicit classification separating intentionally published details from omitted private details such as student ID, phone number, home address, grades, friends' identities, and startup name or links.
 _Avoid_: Privacy filter, hidden content
+
+**Home Note**:
+An interactive short message on the Home stage triggered by clicking the note box or companion cat, cycling through standard, milestone, and rare variants.
+_Avoid_: Easter egg string, random quote

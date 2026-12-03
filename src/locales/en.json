@@ -43,12 +43,18 @@
     "work": "Work",
     "interests": "Interests",
     "contact": "Contact",
-    "biomeLavender": "Lavender Meadow"
+    "mobileHome": "Home",
+    "mobileStory": "Story",
+    "mobileWork": "Work",
+    "mobileInterests": "Hobby",
+    "mobileContact": "Contact"
   },
   "home": {
     "greeting": "Hi, I am Aldiyar.",
     "intro": "Originally from Uralsk and graduated from School #42 \"Aq niet\", now in my 3rd year of Information Systems at KBTU in Almaty. I build cross-platform mobile and web software, record electric guitar instrumentals, sketch in paper notebooks, and think carefully about balancing code with music and art made by hand.",
-    "quotes": [
+    "companionStageLabel": "Lavender Meadow companion stage",
+    "snapshotAriaLabel": "Snapshot",
+    "homeNotes": [
       "Born in Uralsk, graduated from School #42 \"Aq niet\", now building software and playing electric guitar between Almaty nights.",
       "I built a personal Guitar Tuner app for both iOS and Android so I always have a clean tuner beside my amp and sketchbook.",
       "Outside code editors, I write electric guitar instrumentals and hope to pick up piano, Kazakh dombyra, classical guitar, and violin.",
@@ -68,7 +74,14 @@
     "ultraRareNote": "Ultra-rare signal (1/32): Late Almaty night, guitar beside the desk, and the meadow sky just shifted to twilight.",
     "catButtonLabel": "Interact with the pixel cat in the meadow",
     "catPrompt": "Click me",
-    "nextQuoteLabel": "Next note",
+    "catReactions": {
+      "zzz": { "bubble": "Zzz", "status": "Cat is snoozing" },
+      "note": { "bubble": "♪", "status": "Cat is humming a note" },
+      "heart": { "bubble": "♥", "status": "Cat looks happy" },
+      "question": { "bubble": "?", "status": "Cat perks up curiously" },
+      "star": { "bubble": "★", "status": "Cat noticed a special signal" }
+    },
+    "nextNoteLabel": "Next note",
     "ctaPrimary": "Read my story",
     "ctaSecondary": "Explore work",
     "stats": [
@@ -127,6 +140,8 @@
   "story": {
     "heading": "Personal Story",
     "subheading": "Six honest chronological chapters from Uralsk to Almaty, written without exaggeration or third-party names.",
+    "overviewAriaLabel": "Timeline overview",
+    "chaptersAriaLabel": "Chronological chapters",
     "routeSteps": [
       "Uralsk",
       "School #42 \"Aq niet\"",
@@ -310,7 +325,6 @@
   "interests": {
     "heading": "Off-Screen Shelf",
     "subheading": "What keeps me grounded outside code editors: sound, paper, manga, sport, and calm 16-bit worlds.",
-    "tablistLabel": "Select a shelf item to inspect",
     "items": [
       {
         "id": "guitar",
@@ -348,7 +362,6 @@
         "slotNote": "Palette derived strictly offline from the Lavender Meadow moodboard"
       }
     ],
-    "allShelfHeading": "Everything on the shelf",
     "paletteCardTitle": "How the Moodboard Shaped This Site",
     "paletteCardBody": "A personal lavender meadow dusk moodboard provided the pastel colors and cozy pixel atmosphere, while anime fan images were intentionally excluded. Every SVG sprite and backdrop is 100% original code so zero copyrighted third-party artwork is published.",
     "prevLinkLabel": "Back to Work",
@@ -362,6 +375,7 @@
     "emailValue": "eskenoval14@gmail.com",
     "githubLabel": "GitHub",
     "githubUrl": "https://github.com/sawayaka143",
+    "githubHandle": "github.com/sawayaka143",
     "formHeading": "Prepare a Message Draft",
     "nameLabel": "Your Name",
     "namePlaceholder": "Aruzhan",

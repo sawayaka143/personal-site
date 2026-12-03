@@ -4,8 +4,8 @@ Instructions for AI coding assistants and contributors working inside the standa
 
 ## Scope & Domain Vocabulary
 
-- **Domain terms:** Follow [GLOSSARY.md](./GLOSSARY.md) (`Chapter`, `Work Entry`, `Shelf Item`, `Locale`, `Public Boundary`).
-- **Architectural constraints:** Read [docs/adr/0001-vite-scss-static-build.md](./docs/adr/0001-vite-scss-static-build.md), [0002-client-side-json-i18n.md](./docs/adr/0002-client-side-json-i18n.md), and [0003-lavender-pixel-cartridge-ui.md](./docs/adr/0003-lavender-pixel-cartridge-ui.md) before changing build tooling, i18n, or UI tokens.
+- **Domain terms:** Follow [GLOSSARY.md](./GLOSSARY.md) (`Chapter`, `Work Entry`, `Shelf Item`, `Locale`, `Public Boundary`, `Home Note`).
+- **Architectural constraints:** Read [docs/adr/0001-vite-scss-static-build.md](./docs/adr/0001-vite-scss-static-build.md), [0002-client-side-json-i18n.md](./docs/adr/0002-client-side-json-i18n.md), [0003-lavender-pixel-cartridge-ui.md](./docs/adr/0003-lavender-pixel-cartridge-ui.md), and [0004-top-nav-monocraft-squircles-and-spa.md](./docs/adr/0004-top-nav-monocraft-squircles-and-spa.md) before changing build tooling, i18n, or UI tokens.
 - **Git branches:** Keep `prototype/pixel-moodboard` untouched as the throwaway prototype archive. Land all production code, tests, and documentation on `main`.
 
 ## Commands
@@ -20,8 +20,8 @@ npm run test:e2e
 ## Coding & Visual Conventions
 
 1. **No Tailwind CSS:** Use modular SCSS (`src/styles/`) compiled via pure Dart `sass` (`api: 'modern'`).
-2. **Flat Pixel Cartridge UI:** Use Lavender Meadow default palette (`#D8D4EC`, `#E6E2F3`, `#F9F6EE`, `#C9D4D5`, `#CCBBE8`, `#F0D4DE`, `#2F273B`, `#5C516D`) with the optional Sunlit Meadow toggle (`download (1).jpg` palette). Keep flat `2 px solid` borders and subtle top inner bevels only. Never add offset neo-brutalist drop-shadow boxes.
-3. **Typography:** Use `Tiny5` (Google Fonts CDN, SIL OFL 1.1) with `JetBrains Mono` fallback so Kazakh extended Cyrillic (`Ә Ғ Қ Ң Ө Ұ Ү Һ І`) renders without tofu boxes. Keep base body copy at `>= 16 px` and line-height `>= 1.55`.
+2. **Lavender Pixel UI:** Use the locked Lavender Meadow palette (`#D8D4EC`, `#E6E2F3`, `#F9F6EE`, `#C9D4D5`, `#CCBBE8`, `#F0D4DE`, `#2F273B`, `#524763`, plus stage grass/twilight, narrow purple scrollbar, and form-error shades) with the top navigation bar, fixed top-right single-button `EN / RU / ҚАЗ` dropdown switcher, and SVG `border-image` pixel squircles (`src/styles/_squircles.scss`). Never add offset neo-brutalist drop-shadow boxes.
+3. **Typography:** Use self-hosted `Monocraft` (`src/assets/fonts/Monocraft.ttf`, SIL OFL 1.1) with `Tiny5` fallback so Kazakh extended Cyrillic (`Ә Ғ Қ Ң Ө Ұ Ү Һ І`) renders without tofu boxes. Keep base body copy at `>= 16 px` and line-height `>= 1.4`.
 4. **Separate Content from Presentation:** Store all UI copy, metadata, ARIA strings, and validation messages in `src/locales/en.json`, `ru.json`, and `kk.json`. Keep 100% recursive key parity across all three files.
 5. **Security & Accessibility:**
    - Escape any dynamic or user-provided text with `escapeHtml` (`src/utils/html.ts`) before DOM insertion.

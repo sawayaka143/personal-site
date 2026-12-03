@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-0004
 ---
 
 # Adopt sticky cartridge-spine layout with Lavender Meadow palette, flat pixel borders, and Tiny5 typography

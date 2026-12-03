@@ -11,7 +11,7 @@ export function renderStoryPage(dict: LocaleDictionary): string {
       <h1>${escapeHtml(s.heading)}</h1>
       <p class="lead">${escapeHtml(s.subheading)}</p>
 
-      <ol class="route-rail" aria-label="Timeline overview">
+      <ol class="route-rail" aria-label="${escapeHtml(s.overviewAriaLabel)}">
         ${s.routeSteps
           .map((step, idx) => {
             const chapterId = s.chapters[idx]?.id;
@@ -24,7 +24,7 @@ export function renderStoryPage(dict: LocaleDictionary): string {
       </ol>
     </section>
 
-    <section class="panel" aria-label="Chronological chapters">
+    <section class="panel" aria-label="${escapeHtml(s.chaptersAriaLabel)}">
       <div class="chapter-list">
         ${s.chapters
           .map(

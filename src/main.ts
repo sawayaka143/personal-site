@@ -10,12 +10,8 @@ import {
   syncLocaleUrl
 } from './i18n/engine';
 import { bindContactEvents, renderContactPage } from './pages/contact';
-import {
-  bindHomeEvents,
-  createInitialHomeState,
-  type HomeState,
-  renderHomePage
-} from './pages/home';
+import { bindHomeEvents, renderHomePage } from './pages/home';
+import { createInitialHomeState, type HomeState } from './pages/homeState';
 import { renderInterestsPage } from './pages/interests';
 import { renderNotFoundPage } from './pages/notFound';
 import { renderStoryPage } from './pages/story';
@@ -28,18 +24,7 @@ function detectPageId(): PageId {
   if (fromPath) {
     return fromPath;
   }
-  const raw = document.body.dataset.page;
-  switch (raw) {
-    case 'home':
-    case 'story':
-    case 'work':
-    case 'interests':
-    case 'contact':
-    case 'not-found':
-      return raw;
-    default:
-      return 'home';
-  }
+  return 'not-found';
 }
 
 const appRoot = document.querySelector<HTMLElement>('#app');
@@ -83,35 +68,32 @@ if (appRoot) {
     }
   };
 
-  const renderRouteContent = (options?: {
-    preserveScroll?: boolean;
-    restoreSelector?: string;
-    hash?: string;
-    animate?: boolean;
-  }): void => {
-    const mainEl = appRoot.querySelector<HTMLElement>('#main-content');
-    if (!mainEl) {
-      renderApp(options?.restoreSelector);
-      return;
-    }
-
+  const prepareRenderContext = (): {
+    dict: LocaleDictionary;
+    scrollX: number;
+    scrollY: number;
+  } => {
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     const dict = getDictionary(activeLocale);
 
     document.body.dataset.page = pageId;
     applyDocumentMetadata(dict, pageId);
-    updateShellNavState(appRoot, pageId);
 
-    mainEl.innerHTML = renderCurrentPageHtml(dict);
-    if (options?.animate) {
-      mainEl.classList.remove('is-entering');
-      void mainEl.offsetWidth;
-      mainEl.classList.add('is-entering');
+    return { dict, scrollX, scrollY };
+  };
+
+  const restoreScrollAndFocus = (
+    mainEl: HTMLElement | null,
+    scrollX: number,
+    scrollY: number,
+    options?: {
+      preserveScroll?: boolean;
+      restoreSelector?: string;
+      hash?: string;
+      focusMainFallback?: boolean;
     }
-
-    bindCurrentPageEvents(mainEl, dict);
-
+  ): void => {
     if (options?.preserveScroll) {
       window.scrollTo(scrollX, scrollY);
     } else if (options?.hash) {
@@ -127,18 +109,50 @@ if (appRoot) {
 
     if (options?.restoreSelector) {
       appRoot.querySelector<HTMLElement>(options.restoreSelector)?.focus({ preventScroll: true });
-    } else if (!options?.preserveScroll) {
-      mainEl.focus({ preventScroll: true });
+    } else if (options?.focusMainFallback && !options?.preserveScroll) {
+      mainEl?.focus({ preventScroll: true });
     }
   };
 
-  const renderApp = (restoreSelector?: string): void => {
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
-    const dict = getDictionary(activeLocale);
+  const renderRouteContent = (options?: {
+    preserveScroll?: boolean;
+    restoreSelector?: string;
+    hash?: string;
+    animate?: boolean;
+  }): void => {
+    const mainEl = appRoot.querySelector<HTMLElement>('#main-content');
+    if (!mainEl) {
+      renderApp(options?.restoreSelector);
+      return;
+    }
 
-    document.body.dataset.page = pageId;
-    applyDocumentMetadata(dict, pageId);
+    const { dict, scrollX, scrollY } = prepareRenderContext();
+    updateShellNavState(appRoot, pageId);
+
+    mainEl.innerHTML = renderCurrentPageHtml(dict);
+    if (options?.animate) {
+      mainEl.classList.remove('is-entering');
+      void mainEl.offsetWidth;
+      mainEl.classList.add('is-entering');
+    }
+
+    bindCurrentPageEvents(mainEl, dict);
+    restoreScrollAndFocus(mainEl, scrollX, scrollY, {
+      ...options,
+      focusMainFallback: true
+    });
+  };
+
+  const setLangMenuOpen = (open: boolean): void => {
+    const trigger = appRoot.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+    const menu = appRoot.querySelector<HTMLElement>('[data-lang-menu]');
+    if (!trigger || !menu) return;
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+
+  const renderApp = (restoreSelector?: string): void => {
+    const { dict, scrollX, scrollY } = prepareRenderContext();
 
     appRoot.innerHTML = renderPageShell({
       dict,
@@ -146,14 +160,26 @@ if (appRoot) {
       pageContentHtml: renderCurrentPageHtml(dict)
     });
 
+    const langTrigger = appRoot.querySelector<HTMLButtonElement>('[data-lang-trigger]');
+    const langMenu = appRoot.querySelector<HTMLElement>('[data-lang-menu]');
+    langTrigger?.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const nextOpen = Boolean(langMenu?.hidden);
+      setLangMenuOpen(nextOpen);
+    });
+
     appRoot.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextLang = btn.dataset.lang as LocaleCode | undefined;
-        if (!nextLang || nextLang === activeLocale) return;
+        setLangMenuOpen(false);
+        if (!nextLang || nextLang === activeLocale) {
+          langTrigger?.focus();
+          return;
+        }
         activeLocale = nextLang;
         persistLocale(nextLang);
         syncLocaleUrl(nextLang);
-        renderApp(`[data-lang="${nextLang}"]`);
+        renderApp('[data-lang-trigger]');
       });
     });
 
@@ -162,10 +188,23 @@ if (appRoot) {
       bindCurrentPageEvents(mainEl, dict);
     }
 
-    window.scrollTo(scrollX, scrollY);
+    restoreScrollAndFocus(mainEl, scrollX, scrollY, {
+      preserveScroll: true,
+      restoreSelector
+    });
+  };
 
-    if (restoreSelector) {
-      appRoot.querySelector<HTMLElement>(restoreSelector)?.focus({ preventScroll: true });
+  const applyNavigation = (nextPageId: PageId, nextLocale: LocaleCode, hash: string): void => {
+    pageId = nextPageId;
+    if (nextLocale !== activeLocale) {
+      activeLocale = nextLocale;
+      persistLocale(activeLocale);
+      syncLocaleUrl(activeLocale);
+      renderApp();
+      window.scrollTo(0, 0);
+    } else {
+      syncLocaleUrl(activeLocale);
+      renderRouteContent({ hash, animate: true });
     }
   };
 
@@ -197,28 +236,28 @@ if (appRoot) {
       `${nav.url.pathname}${nav.url.search}${nav.url.hash}`
     );
 
-    pageId = nav.pageId;
-    if (nextLocale !== activeLocale) {
-      activeLocale = nextLocale;
-      persistLocale(activeLocale);
-      renderApp();
-      window.scrollTo(0, 0);
-    } else {
-      renderRouteContent({ hash: nav.url.hash, animate: true });
-    }
+    applyNavigation(nav.pageId, nextLocale, nav.url.hash);
   });
 
   window.addEventListener('popstate', () => {
-    const nextPageId = detectPageId();
-    const nextLocale = readStoredLocale();
-    pageId = nextPageId;
+    applyNavigation(detectPageId(), readStoredLocale(), window.location.hash);
+  });
 
-    if (nextLocale !== activeLocale) {
-      activeLocale = nextLocale;
-      renderApp();
-      window.scrollTo(0, 0);
-    } else {
-      renderRouteContent({ hash: window.location.hash, animate: true });
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    const dropdown = appRoot.querySelector<HTMLElement>('[data-lang-dropdown]');
+    if (dropdown && !dropdown.contains(target)) {
+      setLangMenuOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const menu = appRoot.querySelector<HTMLElement>('[data-lang-menu]');
+    if (menu && !menu.hidden) {
+      setLangMenuOpen(false);
+      appRoot.querySelector<HTMLButtonElement>('[data-lang-trigger]')?.focus();
     }
   });
 

@@ -102,3 +102,18 @@ $squircle-sm-clip: polygon(
 @mixin pixel-squircle-sm-border($stroke: '%232f273b', $bevel: false) {
   border-image-source: _squircle-sm-uri($stroke, $bevel);
 }
+
+@mixin focus-dashed($color: var(--c-border), $offset: -5px) {
+  outline: 2px dashed $color;
+  outline-offset: $offset;
+}
+
+@mixin active-pixel-pill {
+  background: var(--c-border);
+  color: var(--c-on-dark);
+  @include pixel-squircle-sm-border('%232f273b', false);
+
+  &:focus-visible {
+    @include focus-dashed(var(--c-on-dark));
+  }
+}

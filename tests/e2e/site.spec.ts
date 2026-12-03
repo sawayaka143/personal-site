@@ -1,9 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const MAIN_PAGES = ['index.html', 'story.html', 'work.html', 'interests.html', 'contact.html'];
 const ALL_PAGES = [...MAIN_PAGES, '404.html'];
 const FORBIDDEN_ID = ['24B', '031', '763'].join('');
+
+async function selectLanguage(page: Page, lang: 'en' | 'ru' | 'kk'): Promise<void> {
+  await page.locator('[data-lang-trigger]').click();
+  await expect(page.locator('[data-lang-menu]')).toBeVisible();
+  await page.locator(`[data-lang="${lang}"]`).click();
+}
 
 test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E-12)', () => {
   test('E2E-01: navigates across all 5 main pages without full reload while preserving ?lang=ru', async ({
@@ -13,7 +19,7 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await page.evaluate(() => {
       (window as Window & { __spaAlive?: boolean }).__spaAlive = true;
     });
-    await page.locator('[data-lang="ru"]').click();
+    await selectLanguage(page, 'ru');
     await expect(page).toHaveURL(/lang=ru/);
 
     await page.locator('.spine-nav a[href*="story.html"]').click();
@@ -105,7 +111,7 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     const beforeY = await page.evaluate(() => window.scrollY);
     expect(beforeY).toBeGreaterThan(200);
 
-    await page.locator('[data-lang="kk"]').click();
+    await selectLanguage(page, 'kk');
     await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
     await expect(page).toHaveTitle(/Ескенов Алдияр/);
     await expect(page.locator('h1')).toHaveText('Өмірбаян тараулары');
@@ -121,7 +127,7 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await expect(page.locator('html')).toHaveAttribute('lang', 'kk');
     await expect(page.locator('h1')).toContainText('Алдиярмын');
 
-    await page.locator('[data-lang="ru"]').click();
+    await selectLanguage(page, 'ru');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     await expect(page.locator('h1')).toContainText('Алдияр');
@@ -176,13 +182,13 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await expect(page.locator('[data-form-feedback]')).toContainText('Please enter a valid email');
     await expect(page.locator('#contact-email')).toHaveAttribute('aria-invalid', 'true');
 
-    await page.locator('[data-lang="ru"]').click();
+    await selectLanguage(page, 'ru');
     await expect(page.locator('#contact-name')).toHaveValue('Al');
     await page.fill('#contact-name', '');
     await page.locator('[data-contact-form] button[type="submit"]').click();
     await expect(page.locator('[data-form-feedback]')).toContainText('Пожалуйста, укажите имя');
 
-    await page.locator('[data-lang="kk"]').click();
+    await selectLanguage(page, 'kk');
     await page.locator('[data-contact-form] button[type="submit"]').click();
     await expect(page.locator('[data-form-feedback]')).toContainText('Атыңызды енгізіңіз');
   });
@@ -229,45 +235,59 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     expect(dialogTriggered).toBe(false);
   });
 
-  test('E2E-13: isolates top-right language switcher, locks hero card heights, shows Click me cue, and runs typewriter', async ({
+  test('E2E-13: isolates top-right language dropdown, locks hero card heights, shows Click me cue, and runs typewriter', async ({
     page
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/index.html?lang=en');
 
     await expect(page.locator('.cartridge-spine .spine-author')).toHaveCount(0);
-    await expect(page.locator('.cartridge-spine .lang-switcher')).toHaveCount(0);
+    await expect(page.locator('.cartridge-spine .lang-dropdown')).toHaveCount(0);
     await expect(page.locator('.spine-nav__link')).toHaveCount(5);
 
-    const langBox = await page.locator('.lang-switcher').boundingBox();
+    const langBox = await page.locator('.lang-dropdown').boundingBox();
     const spineBox = await page.locator('.cartridge-spine').boundingBox();
     expect(langBox).not.toBeNull();
     expect(spineBox).not.toBeNull();
     expect(langBox!.x).toBeGreaterThan(spineBox!.x + spineBox!.width);
 
+    // Dropdown toggles open and closes cleanly on Escape
+    await page.locator('[data-lang-trigger]').click();
+    await expect(page.locator('[data-lang-menu]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-lang-menu]')).toBeHidden();
+    await expect(page.locator('[data-lang-trigger]')).toBeFocused();
+
     await expect(page.locator('.cat-bubble')).toHaveText('Click me');
 
-    const quoteBoxBefore = await page.locator('[data-quote-box]').boundingBox();
+    const noteBoxBefore = await page.locator('[data-home-note]').boundingBox();
     const stageBefore = await page.locator('[data-cat-stage]').boundingBox();
 
-    // Clicking the quote box while typing completes the line immediately
-    await page.locator('[data-quote-box]').click();
-    await expect(page.locator('[data-quote-cursor]')).toBeHidden();
+    // Clicking the Home Note box while typing completes the line immediately
+    await page.locator('[data-home-note]').click();
+    await expect(page.locator('[data-home-note-cursor]')).toBeHidden();
 
     // Advance to the next note and verify heights stay fixed
-    await page.locator('[data-next-quote]').click();
+    await page.locator('[data-next-note]').click();
     await page.locator('[data-cat-stage]').click();
     await expect(page.locator('.cat-bubble')).toHaveText('Zzz');
 
-    const quoteBoxAfter = await page.locator('[data-quote-box]').boundingBox();
+    const noteBoxAfter = await page.locator('[data-home-note]').boundingBox();
     const stageAfter = await page.locator('[data-cat-stage]').boundingBox();
-    expect(Math.abs(quoteBoxAfter!.height - quoteBoxBefore!.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(noteBoxAfter!.height - noteBoxBefore!.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(stageAfter!.height - stageBefore!.height)).toBeLessThanOrEqual(1);
 
-    // Narrower viewport keeps language switcher above the nav card with no overlap
+    // Narrower viewport keeps language dropdown above the nav card with no overlap
     await page.setViewportSize({ width: 1280, height: 800 });
-    const narrowLang = await page.locator('.lang-switcher').boundingBox();
+    const narrowLang = await page.locator('.lang-dropdown').boundingBox();
     const narrowSpine = await page.locator('.cartridge-spine').boundingBox();
     expect(narrowLang!.y + narrowLang!.height).toBeLessThanOrEqual(narrowSpine!.y);
+
+    // Mobile keeps language dropdown visible above the top nav bar
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(page.locator('[data-lang-trigger]')).toBeVisible();
+    const mobileLang = await page.locator('.lang-dropdown').boundingBox();
+    const mobileSpine = await page.locator('.cartridge-spine').boundingBox();
+    expect(mobileLang!.y + mobileLang!.height).toBeLessThanOrEqual(mobileSpine!.y);
   });
 });
