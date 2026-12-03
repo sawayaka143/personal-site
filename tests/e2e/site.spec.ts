@@ -228,4 +228,46 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await expect(page.locator('[data-form-feedback]')).toHaveAttribute('role', 'alert');
     expect(dialogTriggered).toBe(false);
   });
+
+  test('E2E-13: isolates top-right language switcher, locks hero card heights, shows Click me cue, and runs typewriter', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/index.html?lang=en');
+
+    await expect(page.locator('.cartridge-spine .spine-author')).toHaveCount(0);
+    await expect(page.locator('.cartridge-spine .lang-switcher')).toHaveCount(0);
+    await expect(page.locator('.spine-nav__link')).toHaveCount(5);
+
+    const langBox = await page.locator('.lang-switcher').boundingBox();
+    const spineBox = await page.locator('.cartridge-spine').boundingBox();
+    expect(langBox).not.toBeNull();
+    expect(spineBox).not.toBeNull();
+    expect(langBox!.x).toBeGreaterThan(spineBox!.x + spineBox!.width);
+
+    await expect(page.locator('.cat-bubble')).toHaveText('Click me');
+
+    const quoteBoxBefore = await page.locator('[data-quote-box]').boundingBox();
+    const stageBefore = await page.locator('[data-cat-stage]').boundingBox();
+
+    // Clicking the quote box while typing completes the line immediately
+    await page.locator('[data-quote-box]').click();
+    await expect(page.locator('[data-quote-cursor]')).toBeHidden();
+
+    // Advance to the next note and verify heights stay fixed
+    await page.locator('[data-next-quote]').click();
+    await page.locator('[data-cat-stage]').click();
+    await expect(page.locator('.cat-bubble')).toHaveText('Zzz');
+
+    const quoteBoxAfter = await page.locator('[data-quote-box]').boundingBox();
+    const stageAfter = await page.locator('[data-cat-stage]').boundingBox();
+    expect(Math.abs(quoteBoxAfter!.height - quoteBoxBefore!.height)).toBeLessThanOrEqual(1);
+    expect(Math.abs(stageAfter!.height - stageBefore!.height)).toBeLessThanOrEqual(1);
+
+    // Narrower viewport keeps language switcher above the nav card with no overlap
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const narrowLang = await page.locator('.lang-switcher').boundingBox();
+    const narrowSpine = await page.locator('.cartridge-spine').boundingBox();
+    expect(narrowLang!.y + narrowLang!.height).toBeLessThanOrEqual(narrowSpine!.y);
+  });
 });

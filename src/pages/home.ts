@@ -7,6 +7,11 @@ import {
 import { buildLocalizedHref } from '../i18n/engine';
 import type { LocaleDictionary } from '../types';
 import { escapeHtml } from '../utils/html';
+import {
+  prefersReducedMotion,
+  startTypewriter,
+  type TypewriterHandle
+} from '../utils/typewriter';
 
 export type NoteKind = 'normal' | 'milestone' | 'rare' | 'ultra';
 
@@ -18,9 +23,12 @@ export interface HomeState {
   activeRareIndex: number | null;
   twilightSky: boolean;
   catReaction: string | null;
+  catTouched: boolean;
+  revealedNoteText: string | null;
 }
 
 const CAT_REACTIONS = ['Zzz', '♪', '♥'] as const;
+let activeTypewriter: TypewriterHandle | null = null;
 
 export function createInitialHomeState(): HomeState {
   return {
@@ -30,7 +38,9 @@ export function createInitialHomeState(): HomeState {
     activeMilestoneKey: null,
     activeRareIndex: null,
     twilightSky: false,
-    catReaction: null
+    catReaction: null,
+    catTouched: false,
+    revealedNoteText: null
   };
 }
 
@@ -98,6 +108,7 @@ export function interactWithCat(
   state: HomeState,
   rng: () => number = Math.random
 ): void {
+  state.catTouched = true;
   const idx = state.catReaction
     ? CAT_REACTIONS.indexOf(state.catReaction as (typeof CAT_REACTIONS)[number])
     : -1;
@@ -120,6 +131,16 @@ export function renderHomePage(
   const h = dict.home;
   const quote = resolveHomeQuote(dict, state);
   const isSpecialNote = state.activeNoteKind !== 'normal';
+  const showInstant = state.revealedNoteText === quote || prefersReducedMotion();
+  if (showInstant) {
+    state.revealedNoteText = quote;
+  }
+
+  const quoteTextHtml = showInstant
+    ? `<p class="quote-box__text" data-quote-text>${escapeHtml(quote)}</p>`
+    : `<p class="quote-box__text" data-quote-text><span class="sr-only">${escapeHtml(quote)}</span><span data-quote-typed aria-hidden="true"></span><span class="quote-box__cursor" data-quote-cursor aria-hidden="true">▌</span></p>`;
+
+  const catBubbleText = state.catReaction ?? (!state.catTouched ? h.catPrompt : null);
 
   return `
     <section class="panel panel--hero">
@@ -128,7 +149,7 @@ export function renderHomePage(
         <p class="lead">${escapeHtml(h.intro)}</p>
 
         <div class="quote-box ${isSpecialNote ? 'is-special' : ''}" data-quote-box>
-          <p class="quote-box__text">${escapeHtml(quote)}</p>
+          ${quoteTextHtml}
           <div class="quote-box__actions">
             <button type="button" class="pixel-btn pixel-btn--small" data-next-quote>
               ${escapeHtml(h.nextQuoteLabel)}
@@ -147,17 +168,17 @@ export function renderHomePage(
       </div>
 
       <aside class="hero-companion" aria-label="${escapeHtml(dict.nav.biomeLavender)}">
+        ${
+          catBubbleText
+            ? `<span class="cat-bubble ${!state.catReaction ? 'cat-bubble--prompt' : ''}" aria-hidden="true">${escapeHtml(catBubbleText)}</span>`
+            : ''
+        }
         <button
           type="button"
           class="hero-companion__stage ${state.twilightSky ? 'is-twilight' : ''}"
           data-cat-stage
           aria-label="${escapeHtml(h.catButtonLabel)}"
         >
-          ${
-            state.catReaction
-              ? `<span class="cat-bubble" aria-hidden="true">${escapeHtml(state.catReaction)}</span>`
-              : ''
-          }
           <span class="hero-companion__scene" aria-hidden="true">
             ${pixelSketchbookSvg('pixel-sprite pixel-sprite--prop pixel-sprite--prop-left')}
             ${pixelCozyCatSvg('pixel-sprite pixel-sprite--hero-cat')}
@@ -210,6 +231,23 @@ export function bindHomeEvents(
   state: HomeState,
   onRerender: (restoreSelector?: string) => void
 ): void {
+  activeTypewriter?.cancel();
+  activeTypewriter = null;
+
+  const quote = resolveHomeQuote(dict, state);
+  const typedEl = root.querySelector<HTMLElement>('[data-quote-typed]');
+  const cursorEl = root.querySelector<HTMLElement>('[data-quote-cursor]');
+  if (typedEl && state.revealedNoteText !== quote) {
+    activeTypewriter = startTypewriter({
+      typedEl,
+      cursorEl,
+      fullText: quote,
+      onComplete: () => {
+        state.revealedNoteText = quote;
+      }
+    });
+  }
+
   root.querySelector('[data-quote-box]')?.addEventListener('click', (event) => {
     const selection = typeof window !== 'undefined' ? window.getSelection()?.toString().trim() : '';
     if (selection) {
@@ -217,11 +255,23 @@ export function bindHomeEvents(
     }
     const clickedButton =
       event.target instanceof Element && Boolean(event.target.closest('[data-next-quote]'));
+
+    if (!clickedButton && activeTypewriter && !activeTypewriter.isDone()) {
+      activeTypewriter.finish();
+      return;
+    }
+
+    activeTypewriter?.cancel();
+    activeTypewriter = null;
+    state.revealedNoteText = null;
     advanceHomeNote(state, dict);
     onRerender(clickedButton ? '[data-next-quote]' : undefined);
   });
 
   root.querySelector('[data-cat-stage]')?.addEventListener('click', () => {
+    if (activeTypewriter && !activeTypewriter.isDone()) {
+      activeTypewriter.finish();
+    }
     interactWithCat(state);
     onRerender('[data-cat-stage]');
   });

@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getDictionary } from '../../src/i18n/engine';
 import {
   advanceHomeNote,
   createInitialHomeState,
   interactWithCat,
+  renderHomePage,
   resolveHomeQuote
 } from '../../src/pages/home';
+import { startTypewriter } from '../../src/utils/typewriter';
 
 describe('Home notes and Easter egg state', () => {
   it('cycles normal notes deterministically on click 1 and respects milestones at 8, 18, 30', () => {
@@ -53,14 +55,34 @@ describe('Home notes and Easter egg state', () => {
     expect(en.home.rareNotes).toContain(resolveHomeQuote(en, state));
   });
 
-  it('cycles cat reactions and toggles twilight on rare cat click roll', () => {
+  it('cycles cat reactions, clears initial Click me prompt, and toggles twilight on rare roll', () => {
+    const en = getDictionary('en');
     const state = createInitialHomeState();
+    expect(state.catTouched).toBe(false);
+    expect(renderHomePage(en, state)).toContain(en.home.catPrompt);
+
     interactWithCat(state, () => 0.5);
+    expect(state.catTouched).toBe(true);
     expect(state.catReaction).toBe('Zzz');
     expect(state.twilightSky).toBe(false);
+    expect(renderHomePage(en, state)).not.toContain(en.home.catPrompt);
 
     interactWithCat(state, () => 0.01);
     expect(state.catReaction).toBe('♪');
     expect(state.twilightSky).toBe(true);
+  });
+
+  it('reveals text immediately when window is unavailable or skips cleanly when finish() is called', () => {
+    const typedEl = { textContent: '', isConnected: true } as unknown as HTMLElement;
+    const onComplete = vi.fn();
+    const handle = startTypewriter({
+      typedEl,
+      fullText: 'Hello meadow',
+      onComplete
+    });
+    handle.finish();
+    expect(handle.isDone()).toBe(true);
+    expect(typedEl.textContent).toBe('Hello meadow');
+    expect(onComplete).toHaveBeenCalledTimes(1);
   });
 });

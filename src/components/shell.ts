@@ -68,21 +68,12 @@ export function renderPageShell({ dict, pageId, pageContentHtml }: ShellRenderOp
         ${backdropSvg}
       </div>
 
+      <div class="lang-switcher" role="group" aria-label="${escapeHtml(dict.nav.langGroupLabel)}">
+        ${langButtons}
+      </div>
+
       <div class="site-layout">
         <header class="cartridge-spine">
-          <div class="cartridge-spine__top">
-            <div class="cartridge-spine__header">
-              <div class="cartridge-spine__brand">
-                <p class="spine-author">${escapeHtml(dict.meta.author)}</p>
-              </div>
-              <p class="spine-meta">${escapeHtml(dict.meta.role)} · ${escapeHtml(dict.meta.location)}</p>
-            </div>
-
-            <div class="lang-switcher" role="group" aria-label="${escapeHtml(dict.nav.langGroupLabel)}">
-              ${langButtons}
-            </div>
-          </div>
-
           <nav class="spine-nav" aria-label="${escapeHtml(dict.nav.ariaLabel)}">
             ${navLinks}
           </nav>

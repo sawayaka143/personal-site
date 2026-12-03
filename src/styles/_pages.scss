@@ -1,8 +1,9 @@
+@use './squircles' as sq;
+
 .panel {
   background: var(--c-panel);
-  border: 2px solid var(--c-border);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
-  padding: 20px;
+  @include sq.pixel-squircle-lg;
+  padding: 12px;
   min-width: 0;
 
   h1 {
@@ -48,28 +49,30 @@
 }
 
 .hero-companion {
+  position: relative;
   display: flex;
-  border: 2px solid var(--c-border);
-  background: var(--c-surface-solid);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
   min-width: 0;
+
+  @media (max-width: 680px) {
+    height: 224px;
+  }
 
   &__stage {
     position: relative;
     appearance: none;
-    border: 0;
-    border-radius: 0;
     margin: 0;
     width: 100%;
-    min-height: 210px;
+    height: 100%;
+    min-height: 224px;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding: 28px 12px 16px;
+    padding: 26px 6px 8px;
     cursor: pointer;
     color: var(--c-ink);
+    @include sq.pixel-squircle-lg;
     background: linear-gradient(
       180deg,
       var(--lav-sky-top) 0%,
@@ -100,7 +103,7 @@
 
     &:focus-visible {
       outline: 2px dashed var(--c-border);
-      outline-offset: -4px;
+      outline-offset: -10px;
     }
 
     &.is-twilight {
@@ -139,15 +142,19 @@
 }
 
 .cat-bubble {
-  position: relative;
-  margin-bottom: 6px;
-  padding: 2px 8px;
-  border: 2px solid var(--c-border);
+  position: absolute;
+  bottom: 174px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 0 5px;
+  @include sq.pixel-squircle-sm;
   background: var(--c-panel-solid);
   color: var(--c-ink);
   font-size: 13px;
-  line-height: 1.2;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
+  line-height: 1.25;
 }
 
 .pixel-sprite--hero-cat {
@@ -174,16 +181,20 @@
 
 .quote-box {
   margin: 14px 0;
-  padding: 12px;
-  border: 2px solid var(--c-border);
+  padding: 6px;
+  height: 174px;
+  @include sq.pixel-squircle-lg;
   background: var(--c-surface-solid);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 10px;
+  gap: 8px;
   cursor: pointer;
   transition: background-color 120ms ease;
+
+  @media (max-width: 680px) {
+    height: 196px;
+  }
 
   &:hover {
     background: #ded8f0;
@@ -197,12 +208,37 @@
     margin: 0;
     font-size: 15px;
     line-height: 1.55;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  &__cursor {
+    display: inline-block;
+    margin-left: 2px;
+    animation: caret-blink 700ms steps(2, start) infinite;
+
+    &.is-done {
+      display: none;
+    }
   }
 
   &__actions {
     display: flex;
     justify-content: flex-end;
     width: 100%;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -242,10 +278,9 @@
 }
 
 .subcard {
-  border: 2px solid var(--c-border);
+  @include sq.pixel-squircle-lg;
   background: var(--c-surface-solid);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
-  padding: 14px;
+  padding: 6px;
   min-width: 0;
 
   &--white {
@@ -283,12 +318,11 @@
   &__link {
     display: inline-block;
     font-size: 13px;
-    padding: 4px 9px;
-    border: 2px solid var(--c-border);
+    padding: 1px 5px;
+    @include sq.pixel-squircle-sm;
     background: var(--c-surface-solid);
     color: var(--c-ink);
     text-decoration: none;
-    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
     transition: background-color 120ms ease;
 
     &:hover {
@@ -297,7 +331,7 @@
 
     &:focus-visible {
       outline: 2px dashed var(--c-border);
-      outline-offset: 2px;
+      outline-offset: -5px;
     }
   }
 }
@@ -308,7 +342,7 @@
 }
 
 .chapter-card {
-  scroll-margin-top: 156px;
+  scroll-margin-top: 96px;
   &__meta {
     display: flex;
     flex-wrap: wrap;
@@ -347,10 +381,9 @@
 
 .work-icon-box {
   justify-self: start;
-  border: 2px solid var(--c-border);
+  @include sq.pixel-squircle-lg;
   background: var(--c-surface-solid);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
-  padding: 10px;
+  padding: 4px;
 }
 
 .filter-bar {
@@ -363,12 +396,10 @@
 .filter-btn {
   appearance: none;
   cursor: pointer;
-  border: 2px solid var(--c-border);
-  border-radius: 0;
+  @include sq.pixel-squircle-sm;
   background: var(--c-surface-solid);
   color: var(--c-ink);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.72);
-  padding: 7px 12px;
+  padding: 3px 8px;
   font-size: 14px;
   transition: background-color 120ms ease;
 
@@ -376,15 +407,20 @@
     background: var(--c-accent);
   }
 
+  &:focus-visible {
+    outline: 2px dashed var(--c-border);
+    outline-offset: -5px;
+  }
+
   &.is-active {
     background: var(--c-border);
     color: var(--c-on-dark);
-    box-shadow: none;
-  }
+    @include sq.pixel-squircle-sm-border('%232f273b', false);
 
-  &:focus-visible {
-    outline: 2px dashed var(--c-border);
-    outline-offset: 2px;
+    &:focus-visible {
+      outline: 2px dashed var(--c-on-dark);
+      outline-offset: -5px;
+    }
   }
 }
 
@@ -419,8 +455,8 @@
 
   li {
     font-size: 13px;
-    padding: 2px 7px;
-    border: 2px solid var(--c-border);
+    padding: 0 4px;
+    @include sq.pixel-squircle-sm('%232f273b', false);
     background: var(--c-surface-solid);
   }
 }
@@ -527,22 +563,21 @@
   input,
   textarea {
     width: 100%;
-    border: 2px solid var(--c-border);
-    border-radius: 0;
+    @include sq.pixel-squircle-sm('%232f273b', false);
     background: var(--c-panel-solid);
     color: var(--c-ink);
     caret-color: var(--c-ink);
-    padding: 8px 10px;
+    padding: 4px 6px;
     font-size: 15px;
 
     &[aria-invalid='true'] {
-      border-color: #7d1935;
+      @include sq.pixel-squircle-sm-border('%237d1935', false);
       background: #fdf4f6;
     }
 
     &:focus-visible {
       outline: 2px dashed var(--c-border);
-      outline-offset: 2px;
+      outline-offset: -5px;
     }
   }
 }
@@ -604,7 +639,7 @@
 }
 
 .not-found-art {
-  border: 2px solid var(--c-border);
+  @include sq.pixel-squircle-lg;
   background: var(--c-surface-solid);
-  padding: 14px;
+  padding: 6px;
 }

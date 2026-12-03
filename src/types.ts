@@ -89,6 +89,7 @@ export interface LocaleDictionary {
     rareNotes: string[];
     ultraRareNote: string;
     catButtonLabel: string;
+    catPrompt: string;
     nextQuoteLabel: string;
     ctaPrimary: string;
     ctaSecondary: string;
