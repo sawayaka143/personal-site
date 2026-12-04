@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolvePageIdFromPath, shouldInterceptLinkClick } from '../../src/router';
 
 describe('SPA router helpers', () => {
-  it('resolves all static HTML entry paths to PageIds', () => {
+  it('UT-13: resolves all static HTML entry paths to PageIds', () => {
     expect(resolvePageIdFromPath('/')).toBe('home');
     expect(resolvePageIdFromPath('/index.html')).toBe('home');
     expect(resolvePageIdFromPath('/subpath/story.html')).toBe('story');
@@ -13,7 +13,7 @@ describe('SPA router helpers', () => {
     expect(resolvePageIdFromPath('/resume.pdf')).toBeNull();
   });
 
-  it('intercepts plain left-clicks on same-origin page links', () => {
+  it('UT-14: intercepts plain left-clicks on same-origin page links', () => {
     const anchor = {
       href: 'http://localhost:5173/story.html?lang=ru',
       target: '',
@@ -41,7 +41,7 @@ describe('SPA router helpers', () => {
     expect(result?.url.searchParams.get('lang')).toBe('ru');
   });
 
-  it('ignores modifier clicks, external origins, and hash-only links', () => {
+  it('UT-15: ignores modifier clicks, external origins, and hash-only links', () => {
     const baseLocation = {
       href: 'http://localhost:5173/index.html',
       origin: 'http://localhost:5173',

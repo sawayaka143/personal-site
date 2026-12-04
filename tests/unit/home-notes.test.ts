@@ -10,7 +10,7 @@ import {
 import { startTypewriter } from '../../src/utils/typewriter';
 
 describe('Home notes and Easter egg state', () => {
-  it('cycles normal notes deterministically on click 1 and respects milestones at 8, 18, 30', () => {
+  it('UT-09: cycles normal notes deterministically on click 1 and respects milestones at 8, 18, 30', () => {
     const en = getDictionary('en');
     const kk = getDictionary('kk');
     const state = createInitialHomeState();
@@ -38,7 +38,7 @@ describe('Home notes and Easter egg state', () => {
     expect(resolveHomeNote(en, state)).toBe(en.home.milestoneNotes['30']);
   });
 
-  it('triggers 1/32 ultra-rare and 1/16 rare rolls after click 1', () => {
+  it('UT-10: triggers 1/32 ultra-rare and 1/16 rare rolls after click 1', () => {
     const en = getDictionary('en');
     const state = createInitialHomeState();
 
@@ -55,7 +55,7 @@ describe('Home notes and Easter egg state', () => {
     expect(en.home.rareNotes).toContain(resolveHomeNote(en, state));
   });
 
-  it('cycles cat reactions, clears initial Click me prompt, and toggles twilight on rare roll', () => {
+  it('UT-11: cycles cat reactions, clears initial Click me prompt, and toggles twilight on rare roll', () => {
     const en = getDictionary('en');
     const state = createInitialHomeState();
     expect(state.catTouched).toBe(false);
@@ -72,7 +72,7 @@ describe('Home notes and Easter egg state', () => {
     expect(state.twilightSky).toBe(true);
   });
 
-  it('reveals text immediately when window is unavailable or skips cleanly when finish() is called', () => {
+  it('UT-12: reveals text immediately when window is unavailable or skips cleanly when finish() is called', () => {
     const typedEl = { textContent: '', isConnected: true } as unknown as HTMLElement;
     const onComplete = vi.fn();
     const handle = startTypewriter({
