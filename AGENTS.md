@@ -21,7 +21,7 @@ npm run test:e2e
 
 1. **No Tailwind CSS:** Use modular SCSS (`src/styles/`) compiled via pure Dart `sass` (`api: 'modern'`).
 2. **Lavender Pixel UI:** Use the locked Lavender Meadow palette (`#D8D4EC`, `#E6E2F3`, `#F9F6EE`, `#C9D4D5`, `#CCBBE8`, `#F0D4DE`, `#2F273B`, `#524763`, plus stage grass/twilight, narrow purple scrollbar, and form-error shades) with the top navigation bar, fixed top-right single-button `EN / RU / ҚАЗ` dropdown switcher, and SVG `border-image` pixel squircles (`src/styles/_squircles.scss`). Never add offset neo-brutalist drop-shadow boxes.
-3. **Typography:** Use self-hosted `Monocraft` (`src/assets/fonts/Monocraft.ttf`, SIL OFL 1.1) with `Tiny5` fallback so Kazakh extended Cyrillic (`Ә Ғ Қ Ң Ө Ұ Ү Һ І`) renders without tofu boxes. Keep base body copy at `>= 16 px` and line-height `>= 1.4`.
+3. **Typography:** Use self-hosted `Monocraft` (`src/assets/fonts/Monocraft.ttf`, SIL OFL 1.1) as the only web font; it covers Kazakh extended Cyrillic (`Ә Ғ Қ Ң Ө Ұ Ү Һ І`). Never load fonts or scripts from a CDN. Keep base body copy at `>= 16 px` and line-height `>= 1.4`.
 4. **Separate Content from Presentation:** Store all UI copy, metadata, ARIA strings, and validation messages in `src/locales/en.json`, `ru.json`, and `kk.json`. Keep 100% recursive key parity across all three files.
 5. **Security & Accessibility:**
    - Escape any dynamic or user-provided text with `escapeHtml` (`src/utils/html.ts`) before DOM insertion.

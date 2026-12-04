@@ -11,11 +11,9 @@ All code, typography, and visual assets used in this personal website are listed
 - **Playwright** (`playwright` & `@playwright/test` `^1.65.1`) - Apache-2.0 License
 - **axe-core** (`@axe-core/playwright` `^4.14.1`) - MPL-2.0 License
 
-## Typography (Self-Hosted & Google Fonts CDN)
+## Typography (Self-Hosted)
 
-- **Monocraft** (v4.2.1) by Idrees Hassan - SIL Open Font License 1.1 (primary pixel font, self-hosted)
-- **Tiny5** by Stefan Schmidt - SIL Open Font License 1.1 (pixel fallback for any uncovered glyphs such as `№`)
-- **JetBrains Mono** by JetBrains - SIL Open Font License 1.1 (monospace fallback)
+- **Monocraft** (v4.2.1) by Idrees Hassan - SIL Open Font License 1.1 (the only web font, self-hosted). The site loads no font from a CDN; the one glyph Monocraft lacks (`№`) falls back to the system monospace font.
 
 ## Visual Assets
 

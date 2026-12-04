@@ -15,4 +15,4 @@ We need full visual freedom for a custom pixel-art aesthetic derived from our mo
 ## Consequences
 
 - Requires Node.js and `npm run build` before uploading `dist/` to InfinityFree `htdocs/`.
-- Keeps `base: './'` in `vite.config.ts` so assets resolve cleanly under both root domains and subpaths.
+- Keeps `base: './'` in `vite.config.ts` so the five main pages resolve their assets under a root domain or a subpath. `404.html` sets `<base href="/">` because Apache serves it at any missing address, so the deployed site must sit at the domain root (InfinityFree `htdocs/`).

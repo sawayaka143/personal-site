@@ -14,7 +14,7 @@ After post-T6 visual and interactive iteration, we superseded `ADR-0003`'s stick
 
 ## Consequences
 
-- `Monocraft` (self-hosted `src/assets/fonts/Monocraft.ttf`, SIL OFL 1.1) with `Tiny5` fallback governs the UI at `16 px` base size and `1.4` body/lead line-height.
+- `Monocraft` (self-hosted `src/assets/fonts/Monocraft.ttf`, SIL OFL 1.1) governs the UI (the `Tiny5` CDN fallback was removed after review finding `R-04`) at `16 px` base size and `1.4` body/lead line-height.
 - `Lavender Meadow` is the sole palette (`BiomeMode` and `aldiyar_biome` storage removed).
 - Public Boundary disclosure lives on the `Contact` page and metadata rather than a persistent site-wide footer.
 - All 6 Vite HTML entry points remain in `dist/` for direct deep-linking and static hosting, while internal navigation intercepts links via `src/router.ts`.

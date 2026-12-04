@@ -44,6 +44,21 @@ describe('Public Boundary leak check and build output verification (UT-06, UT-07
         expect(content, `Phone-number-like string in ${file}`).not.toMatch(PHONE_PATTERN);
       }
     }
+
+    // The repository itself is public, so its docs and HTML entries must not carry the ID either.
+    const repoDocs = [
+      ...readdirSync(SITE_ROOT)
+        .filter((name) => /\.(md|html)$/.test(name))
+        .map((name) => join(SITE_ROOT, name)),
+      ...walkFiles(join(SITE_ROOT, 'docs'))
+    ];
+    for (const file of repoDocs) {
+      const content = readFileSync(file, 'utf8');
+      expect(content, `Student ID in public repository file ${file}`).not.toContain(
+        FORBIDDEN_PATTERNS[0]
+      );
+      expect(content, `Phone-number-like string in ${file}`).not.toMatch(PHONE_PATTERN);
+    }
   });
 
   it('UT-07: builds all 6 HTML entry files under dist/ under 250 KB gzipped and leak-free', () => {

@@ -3,7 +3,8 @@
 Trilingual (`Kazakh`, `Russian`, `English`), static multi-page personal website built for the KBTU Software Engineering TSIS #01 deliverable.
 
 - **Author:** Yeskenov Aldiyar (Uralsk / Almaty, KBTU Information Systems, 3rd Year)
-- **Visual Direction:** Lavender Meadow Cartridge UI (sticky cartridge spine, original pixel-art scenic meadow backdrop, flat `2 px` borders, `Tiny5` Kazakh-complete pixel typography, optional Sunlit Meadow biome toggle)
+- **Visual Direction:** Lavender Meadow UI (top navigation bar, top-right `EN / RU / ҚАЗ` switcher, original pixel-art meadow backdrop, SVG pixel squircles, self-hosted `Monocraft` pixel font; see `ADR-0004`)
+- **Live Site:** `https://sawayaka.infinityfree.io`
 - **Public Contact:** `eskenoval14@gmail.com` and `https://github.com/sawayaka143`
 
 ## Sitemap & Architecture
@@ -21,7 +22,7 @@ All HTML entry points load modular TypeScript (`src/main.ts`) and pure Dart Sass
 
 See also:
 - [GLOSSARY.md](./GLOSSARY.md) for canonical project terminology
-- [docs/adr/](./docs/adr/) for Architecture Decision Records (`0001` to `0003`)
+- [docs/adr/](./docs/adr/) for Architecture Decision Records (`0001` to `0004`)
 - [docs/diagrams/](./docs/diagrams/) for editable PlantUML sources
 - [LICENSES.md](./LICENSES.md) for dependency, font, and original SVG licensing
 
