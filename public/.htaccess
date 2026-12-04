@@ -1,0 +1,5 @@
+# Apache rules for InfinityFree (htdocs). Vite copies this file into dist/.
+AddDefaultCharset UTF-8
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+Options -Indexes
