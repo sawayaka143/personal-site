@@ -71,7 +71,7 @@ export function renderHomePage(
             ? `<span class="cat-bubble ${!state.catReaction ? 'cat-bubble--prompt' : ''}" aria-hidden="true">${escapeHtml(catBubbleText)}</span>`
             : ''
         }
-        <span class="sr-only" aria-live="polite" data-cat-status>${
+        <span class="sr-only" data-cat-status>${
           reactionCopy ? escapeHtml(reactionCopy.status) : ''
         }</span>
         <button

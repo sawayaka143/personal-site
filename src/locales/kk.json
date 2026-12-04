@@ -1,10 +1,6 @@
 {
   "code": "kk",
-  "nativeLabel": "ҚАЗ",
   "meta": {
-    "author": "Ескенов Алдияр",
-    "role": "АЖ 3-курс студенті · Мобильді әзірлеуші · Гитарист",
-    "location": "Орал -> Алматы, Қазақстан",
     "school": "№42 «Ақ ниет» мектебі",
     "university": "ҚБТУ · Ақпараттық жүйелер (3-курс)",
     "skipToContent": "Негізгі мазмұнға өту",
@@ -104,7 +100,6 @@
     "highlightsHeading": "Осы сайттың бөлімдері",
     "highlights": [
       {
-        "page": "story",
         "href": "./story.html",
         "badge": "06 ТАРАУ",
         "title": "Өмірбаян жолы",
@@ -112,7 +107,6 @@
         "actionLabel": "Тарихты ашу"
       },
       {
-        "page": "work",
         "href": "./work.html",
         "badge": "03 ЖҰМЫС + 11 ПӘН",
         "title": "Жобалар мен ҚБТУ пәндері",
@@ -120,7 +114,6 @@
         "actionLabel": "Жұмыстарды ашу"
       },
       {
-        "page": "interests",
         "href": "./interests.html",
         "badge": "05 БӨЛІМ",
         "title": "Экраннан тыс сөре",
@@ -128,7 +121,6 @@
         "actionLabel": "Қызығушылықты ашу"
       },
       {
-        "page": "contact",
         "href": "./contact.html",
         "badge": "АШЫҚ ШЕКАРА",
         "title": "Байланыс және шекара",

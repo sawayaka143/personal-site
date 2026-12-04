@@ -1,10 +1,6 @@
 {
   "code": "en",
-  "nativeLabel": "EN",
   "meta": {
-    "author": "Yeskenov Aldiyar",
-    "role": "3rd-Year IS Student · Mobile Builder · Guitarist",
-    "location": "Uralsk -> Almaty, Kazakhstan",
     "school": "School #42 \"Aq niet\"",
     "university": "KBTU · Information Systems (3rd Year)",
     "skipToContent": "Skip to main content",
@@ -104,7 +100,6 @@
     "highlightsHeading": "Inside this handbook",
     "highlights": [
       {
-        "page": "story",
         "href": "./story.html",
         "badge": "06 CHAPTERS",
         "title": "Personal Timeline",
@@ -112,7 +107,6 @@
         "actionLabel": "Open Story"
       },
       {
-        "page": "work",
         "href": "./work.html",
         "badge": "03 BUILDS + 11 SUBJECTS",
         "title": "Apps & KBTU Portfolio",
@@ -120,7 +114,6 @@
         "actionLabel": "Open Work"
       },
       {
-        "page": "interests",
         "href": "./interests.html",
         "badge": "05 SHELF ITEMS",
         "title": "Off-Screen Shelf",
@@ -128,7 +121,6 @@
         "actionLabel": "Open Interests"
       },
       {
-        "page": "contact",
         "href": "./contact.html",
         "badge": "PUBLIC BOUNDARY",
         "title": "Contact & Transparency",

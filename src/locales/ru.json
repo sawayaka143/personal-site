@@ -1,10 +1,6 @@
 {
   "code": "ru",
-  "nativeLabel": "RU",
   "meta": {
-    "author": "Ескенов Алдияр",
-    "role": "3 курс ИС · Мобильная разработка · Гитара",
-    "location": "Уральск -> Алматы, Казахстан",
     "school": "Школа №42 «Ақ ниет»",
     "university": "КБТУ · Информационные системы (3 курс)",
     "skipToContent": "Перейти к основному содержимому",
@@ -104,7 +100,6 @@
     "highlightsHeading": "Разделы этого сайта",
     "highlights": [
       {
-        "page": "story",
         "href": "./story.html",
         "badge": "06 ГЛАВ",
         "title": "Личная история",
@@ -112,7 +107,6 @@
         "actionLabel": "Открыть историю"
       },
       {
-        "page": "work",
         "href": "./work.html",
         "badge": "03 ОПЫТА + 11 ПРЕДМЕТОВ",
         "title": "Проекты и КБТУ",
@@ -120,7 +114,6 @@
         "actionLabel": "Открыть проекты"
       },
       {
-        "page": "interests",
         "href": "./interests.html",
         "badge": "05 ИНТЕРЕСОВ",
         "title": "Полка вне экрана",
@@ -128,7 +121,6 @@
         "actionLabel": "Открыть интересы"
       },
       {
-        "page": "contact",
         "href": "./contact.html",
         "badge": "ПРИВАТНОСТЬ",
         "title": "Контакты и границы",

@@ -73,8 +73,8 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
               aria-describedby="error-name"
               required
             />
-            <span class="field-error" id="error-name" data-field-error="name" aria-live="polite"></span>
           </label>
+          <span class="field-error" id="error-name" data-field-error="name"></span>
 
           <label for="contact-email">
             <span>${escapeHtml(c.emailInputLabel)}</span>
@@ -88,8 +88,8 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
               aria-describedby="error-email"
               required
             />
-            <span class="field-error" id="error-email" data-field-error="email" aria-live="polite"></span>
           </label>
+          <span class="field-error" id="error-email" data-field-error="email"></span>
 
           <label for="contact-message">
             <span>${escapeHtml(c.messageLabel)}</span>
@@ -97,12 +97,13 @@ export function renderContactPage(dict: LocaleDictionary, draft: ContactInput): 
               id="contact-message"
               name="message"
               rows="4"
+              maxlength="1500"
               placeholder="${escapeHtml(c.messagePlaceholder)}"
               aria-describedby="error-message"
               required
             >${escapeHtml(draft.message)}</textarea>
-            <span class="field-error" id="error-message" data-field-error="message" aria-live="polite"></span>
           </label>
+          <span class="field-error" id="error-message" data-field-error="message"></span>
 
           <div class="form-actions">
             <button type="submit" class="pixel-btn pixel-btn--primary">

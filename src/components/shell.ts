@@ -37,6 +37,13 @@ const LANG_LABELS: Record<LocaleCode, string> = {
   kk: 'ҚАЗ'
 };
 
+/** Full native language names, read by screen readers in their own language (WCAG 3.1.2). */
+const LANG_NATIVE_NAMES: Record<LocaleCode, string> = {
+  en: 'English',
+  ru: 'Русский',
+  kk: 'Қазақша'
+};
+
 export function updateShellNavState(root: HTMLElement, pageId: PageId): void {
   root.querySelectorAll<HTMLAnchorElement>('.spine-nav__link[data-nav-page]').forEach((link) => {
     const isCurrent = link.dataset.navPage === pageId;
@@ -61,10 +68,10 @@ export function renderPageShell({
     return `<button
       type="button"
       class="lang-dropdown__option ${isActive ? 'is-active' : ''}"
-      role="menuitemradio"
-      aria-checked="${isActive}"
+      lang="${code}"
+      ${isActive ? 'aria-current="true"' : ''}
       data-lang="${code}"
-    >${LANG_LABELS[code]}</button>`;
+    >${LANG_LABELS[code]}<span class="sr-only"> ${escapeHtml(LANG_NATIVE_NAMES[code])}</span></button>`;
   }).join('');
 
   const navLinks = NAV_ROUTES.map((route) => {
@@ -93,7 +100,7 @@ export function renderPageShell({
           type="button"
           class="lang-dropdown__trigger"
           data-lang-trigger
-          aria-haspopup="menu"
+          aria-controls="lang-menu"
           aria-expanded="false"
           aria-label="${escapeHtml(`${dict.nav.langGroupLabel}: ${LANG_LABELS[dict.code]}`)}"
         >
@@ -102,8 +109,9 @@ export function renderPageShell({
         </button>
         <div
           class="lang-dropdown__menu"
+          id="lang-menu"
           data-lang-menu
-          role="menu"
+          role="group"
           aria-label="${escapeHtml(dict.nav.langGroupLabel)}"
           hidden
         >
@@ -122,6 +130,7 @@ export function renderPageShell({
           <main id="main-content" class="site-main" tabindex="-1">
             ${pageContentHtml}
           </main>
+          <p class="sr-only" role="status" aria-live="polite" data-live-status></p>
         </div>
       </div>
     </div>

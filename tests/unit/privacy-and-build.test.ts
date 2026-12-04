@@ -11,6 +11,10 @@ const FORBIDDEN_PATTERNS = [
   'Yui.jpg'
 ];
 
+// Kazakhstan phone numbers in +7 / 8 formats (for example +7 701 123 45 67 or 8-701-1234567).
+const PHONE_PATTERN = /(?:\+7|\b8)[\s-]?\(?7\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/;
+const TEXT_FILE = /\.(ts|json|scss|html|js|css|svg|txt|md)$/;
+
 function walkFiles(dir: string): string[] {
   const entries = readdirSync(dir);
   const files: string[] = [];
@@ -35,6 +39,9 @@ describe('Public Boundary leak check and build output verification (UT-06, UT-07
         expect(content, `Unexpected pattern "${pattern}" in ${file}`).not.toContain(
           pattern.toLowerCase()
         );
+      }
+      if (TEXT_FILE.test(file)) {
+        expect(content, `Phone-number-like string in ${file}`).not.toMatch(PHONE_PATTERN);
       }
     }
   });
@@ -63,6 +70,9 @@ describe('Public Boundary leak check and build output verification (UT-06, UT-07
         expect(text, `Unexpected pattern "${pattern}" in built file ${file}`).not.toContain(
           pattern.toLowerCase()
         );
+      }
+      if (TEXT_FILE.test(file)) {
+        expect(text, `Phone-number-like string in built file ${file}`).not.toMatch(PHONE_PATTERN);
       }
     }
 

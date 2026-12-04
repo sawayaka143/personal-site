@@ -625,6 +625,8 @@
   font-size: 13px;
   color: #7d1935;
   line-height: 1.4;
+  // Sits right under its field: the error lives outside the <label> so it is not part of the accessible name.
+  margin-top: -6px;
 
   &:empty {
     display: none;
@@ -643,6 +645,9 @@
 
   p {
     margin: 4px 0 0;
+    // Keeps the To/Subject/From lines of the plain-text draft fallback readable.
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   &.is-error {

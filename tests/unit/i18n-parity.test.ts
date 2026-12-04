@@ -66,4 +66,19 @@ describe('Trilingual locale parity and encoding (UT-01, UT-02)', () => {
     expect(ru.work.subjects.map((s) => s.id)).toEqual(expectedSubjectIds);
     expect(kk.work.subjects.map((s) => s.id)).toEqual(expectedSubjectIds);
   });
+
+  it('UT-08: keeps non-translatable values (email, URLs, hrefs, ids, enums) identical across locales', () => {
+    const pick = (bundle: typeof en) => ({
+      emailValue: bundle.contact.emailValue,
+      githubUrl: bundle.contact.githubUrl,
+      githubHandle: bundle.contact.githubHandle,
+      highlightHrefs: bundle.home.highlights.map((item) => item.href),
+      chapterIds: bundle.story.chapters.map((chapter) => chapter.id),
+      entries: bundle.work.entries.map((entry) => [entry.id, entry.category, entry.privacyBadge]),
+      subjectIds: bundle.work.subjects.map((subject) => subject.id)
+    });
+
+    expect(pick(ru)).toEqual(pick(en));
+    expect(pick(kk)).toEqual(pick(en));
+  });
 });

@@ -17,7 +17,6 @@ export interface SnapshotStat {
 }
 
 export interface HomeHighlight {
-  page: Exclude<PageId, 'home' | 'not-found'>;
   href: string;
   badge: string;
   title: string;
@@ -63,11 +62,7 @@ export interface ShelfItem {
 
 export interface LocaleDictionary {
   code: LocaleCode;
-  nativeLabel: string;
   meta: {
-    author: string;
-    role: string;
-    location: string;
     school: string;
     university: string;
     skipToContent: string;

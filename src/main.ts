@@ -30,7 +30,9 @@ function detectPageId(): PageId {
 const appRoot = document.querySelector<HTMLElement>('#app');
 
 if (appRoot) {
-  let pageId: PageId = detectPageId();
+  // Apache serves 404.html for every missing URL. A missing nested URL can end in a known
+  // file name (/old/story.html), so the static 404 entry decides the first render.
+  let pageId: PageId = document.body.dataset.page === 'not-found' ? 'not-found' : detectPageId();
   let activeLocale: LocaleCode = readStoredLocale();
 
   const homeState: HomeState = createInitialHomeState();
@@ -54,11 +56,26 @@ if (appRoot) {
     }
   };
 
+  /** Writes to the persistent shell live region so re-rendered content is announced. */
+  const announce = (text: string): void => {
+    const region = appRoot.querySelector<HTMLElement>('[data-live-status]');
+    if (!region || !text) return;
+    region.textContent = '';
+    window.setTimeout(() => {
+      region.textContent = text;
+    }, 50);
+  };
+
   const bindCurrentPageEvents = (container: HTMLElement, dict: LocaleDictionary): void => {
     if (pageId === 'home') {
-      bindHomeEvents(container, dict, homeState, (selector) =>
-        renderRouteContent({ preserveScroll: true, restoreSelector: selector })
-      );
+      bindHomeEvents(container, dict, homeState, (selector) => {
+        renderRouteContent({ preserveScroll: true, restoreSelector: selector });
+        const source =
+          selector === '[data-cat-stage]'
+            ? appRoot.querySelector('[data-cat-status]')
+            : appRoot.querySelector('[data-home-note-text] .sr-only, [data-home-note-text]');
+        announce(source?.textContent?.trim() ?? '');
+      });
     } else if (pageId === 'work') {
       bindWorkEvents(container, workState, (selector) =>
         renderRouteContent({ preserveScroll: true, restoreSelector: selector })
@@ -168,6 +185,14 @@ if (appRoot) {
       setLangMenuOpen(nextOpen);
     });
 
+    const langDropdown = appRoot.querySelector<HTMLElement>('[data-lang-dropdown]');
+    langDropdown?.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !langDropdown.contains(next)) {
+        setLangMenuOpen(false);
+      }
+    });
+
     appRoot.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextLang = btn.dataset.lang as LocaleCode | undefined;
@@ -202,6 +227,7 @@ if (appRoot) {
       syncLocaleUrl(activeLocale);
       renderApp();
       window.scrollTo(0, 0);
+      appRoot.querySelector<HTMLElement>('#main-content')?.focus({ preventScroll: true });
     } else {
       syncLocaleUrl(activeLocale);
       renderRouteContent({ hash, animate: true });
@@ -221,8 +247,18 @@ if (appRoot) {
       const fragmentTarget = document.getElementById(rawHref.slice(1));
       if (fragmentTarget) {
         event.preventDefault();
-        fragmentTarget.focus();
+        if (!fragmentTarget.hasAttribute('tabindex')) {
+          fragmentTarget.setAttribute('tabindex', '-1');
+        }
+        fragmentTarget.focus({ preventScroll: true });
         fragmentTarget.scrollIntoView();
+        if (rawHref !== '#main-content') {
+          window.history.replaceState(
+            window.history.state,
+            '',
+            `${window.location.pathname}${window.location.search}${rawHref}`
+          );
+        }
       }
       return;
     }

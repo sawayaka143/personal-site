@@ -171,6 +171,28 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
       );
       expect(severe, `Severe axe-core issues on ${path}: ${JSON.stringify(severe)}`).toEqual([]);
     }
+
+    // Interactive states: open language menu, and contact form with validation errors shown.
+    const auditState = async (label: string): Promise<void> => {
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+      const severe = results.violations.filter(
+        (v) => v.impact === 'critical' || v.impact === 'serious'
+      );
+      expect(severe, `Severe axe-core issues in ${label}: ${JSON.stringify(severe)}`).toEqual([]);
+    };
+
+    await page.goto('/index.html?lang=kk');
+    await page.locator('[data-lang-trigger]').click();
+    await expect(page.locator('[data-lang-menu]')).toBeVisible();
+    await expect(page.locator('[data-lang="ru"]')).toHaveAttribute('lang', 'ru');
+    await auditState('open language menu');
+
+    await page.goto('/contact.html?lang=ru');
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await expect(page.locator('#contact-name')).toHaveAttribute('aria-invalid', 'true');
+    await auditState('contact form errors');
   });
 
   test('E2E-09: displays localized contact form validation errors across EN, RU, and KK while preserving draft', async ({
@@ -237,6 +259,21 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await page.locator('[data-contact-form] button[type="submit"]').click();
 
     await expect(page.locator('[data-form-feedback]')).toHaveAttribute('role', 'alert');
+
+    // Valid email, so the payload survives validation; a language switch then re-renders the
+    // draft into value="" attributes and the textarea, the paths an injection would target.
+    await page.fill('#contact-email', 'visitor@example.com');
+    await page.locator('[data-contact-form] button[type="submit"]').click();
+    await selectLanguage(page, 'kk');
+    await expect(page.locator('#contact-name')).toHaveValue('<img src=x onerror=alert(1)>');
+    await expect(page.locator('#contact-message')).toHaveValue('<script>alert(1)</script>');
+    await expect(page.locator('[data-contact-form] img, [data-contact-form] script')).toHaveCount(0);
+    const mailtoHrefs = await page
+      .locator('a[href^="mailto:"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+    for (const href of mailtoHrefs) {
+      expect(href).not.toMatch(/[<>]/);
+    }
     expect(dialogTriggered).toBe(false);
   });
 
@@ -246,7 +283,6 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/index.html?lang=en');
 
-    await expect(page.locator('.cartridge-spine .spine-author')).toHaveCount(0);
     await expect(page.locator('.cartridge-spine .lang-dropdown')).toHaveCount(0);
     await expect(page.locator('.spine-nav__link')).toHaveCount(5);
 

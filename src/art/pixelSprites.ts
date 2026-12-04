@@ -119,31 +119,6 @@ export function pixelCozyCatSvg(className = 'pixel-sprite pixel-sprite--icon'): 
   });
 }
 
-export function pixelOakTreeSvg(className = 'pixel-sprite pixel-sprite--oak'): string {
-  return `<svg class="${className}" viewBox="0 0 64 56" width="144" height="126" shape-rendering="crispEdges" aria-hidden="true">
-    <rect x="18" y="4" width="28" height="18" fill="#4E7A44"/>
-    <rect x="12" y="8" width="40" height="16" fill="#3B5F35"/>
-    <rect x="8" y="14" width="48" height="12" fill="#4E7A44"/>
-    <rect x="14" y="6" width="14" height="6" fill="#8EB962"/>
-    <rect x="30" y="8" width="16" height="6" fill="#8EB962"/>
-    <rect x="16" y="14" width="18" height="6" fill="#CBE2B5" opacity="0.45"/>
-    <rect x="36" y="16" width="14" height="5" fill="#8EB962"/>
-    <rect x="20" y="22" width="24" height="5" fill="#2E4A29"/>
-    <rect x="28" y="25" width="8" height="21" fill="#4D3A29"/>
-    <rect x="26" y="38" width="12" height="8" fill="#4D3A29"/>
-    <rect x="24" y="43" width="16" height="4" fill="#2E2218"/>
-    <rect x="30" y="27" width="3" height="14" fill="#6F563E"/>
-    <rect x="18" y="26" width="10" height="3" fill="#4D3A29"/>
-    <rect x="36" y="28" width="9" height="3" fill="#4D3A29"/>
-    <rect x="4" y="46" width="56" height="8" fill="#8EB962"/>
-    <rect x="0" y="48" width="64" height="8" fill="#CBE2B5" opacity="0.7"/>
-    <rect x="10" y="47" width="3" height="2" fill="#FAF1C7"/>
-    <rect x="18" y="49" width="2" height="2" fill="#F0A5B8"/>
-    <rect x="46" y="47" width="3" height="2" fill="#CCBBE8"/>
-    <rect x="52" y="50" width="2" height="2" fill="#FAF1C7"/>
-  </svg>`;
-}
-
 const GUITAR_PALETTE: Readonly<Record<string, string>> = {
   O: '#2F273B',
   B: '#CCBBE8',
