@@ -214,6 +214,19 @@ if (appRoot) {
     const anchor = target.closest<HTMLAnchorElement>('a[href]');
     if (!anchor) return;
 
+    // In-page fragment links (skip link) move focus without navigating. The 404 page sets
+    // <base href="/">, so letting the browser follow "#main-content" would load the home page.
+    const rawHref = anchor.getAttribute('href') ?? '';
+    if (rawHref.length > 1 && rawHref.startsWith('#')) {
+      const fragmentTarget = document.getElementById(rawHref.slice(1));
+      if (fragmentTarget) {
+        event.preventDefault();
+        fragmentTarget.focus();
+        fragmentTarget.scrollIntoView();
+      }
+      return;
+    }
+
     const nav = shouldInterceptLinkClick(event, anchor, window.location);
     if (!nav) return;
 

@@ -215,6 +215,11 @@ test.describe('Trilingual Personal Site E2E & Accessibility Suite (E2E-01 to E2E
   }) => {
     await page.goto('/404.html?lang=kk');
     await expect(page.locator('h1')).toContainText('Алқап шетінен');
+    // The 404 page uses <base href="/">; the skip link must still stay on this page and focus <main>.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/404\.html\?lang=kk$/);
+    await expect(page.locator('#main-content')).toBeFocused();
     await page.locator('a[href*="index.html"]').first().click();
     await expect(page).toHaveURL(/index\.html\?lang=kk/);
   });
